@@ -126,6 +126,14 @@ export default function AdminBaraja({ sesion }: { sesion: Session }) {
 
       <main className="mx-auto flex max-w-6xl flex-col gap-4 px-4 pt-2">
         <Contador total={total} sinFoto={sinFoto} sinVerso={sinVerso} />
+        {total >= minimoCartas(3) && (
+          <Link
+            to={`/admin/baraja/${baraja.id}/imprimir`}
+            className="flex min-h-12 items-center justify-center gap-2 self-start rounded-xl border-4 border-tinta bg-white px-4 font-bold shadow"
+          >
+            🖨️ Imprimir tablas (plan B sin internet)
+          </Link>
+        )}
 
         {error && (
           <p role="alert" className="rounded-xl bg-rojo/10 px-4 py-3 font-semibold text-rojo">

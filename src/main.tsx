@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import './index.css'
 import Inicio from './pages/Inicio'
+import ErrorBoundary from './components/ErrorBoundary'
 
 // Las páginas del administrador se cargan aparte: los jugadores no las descargan.
 const Admin = lazy(() => import('./pages/AdminRutas'))
@@ -11,6 +12,7 @@ const SalaJugador = lazy(() => import('./pages/SalaJugador'))
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    <ErrorBoundary>
     <BrowserRouter>
       <Suspense fallback={<p className="p-10 text-center text-xl font-semibold">Cargando…</p>}>
         <Routes>
@@ -22,5 +24,6 @@ createRoot(document.getElementById('root')!).render(
         </Routes>
       </Suspense>
     </BrowserRouter>
+    </ErrorBoundary>
   </StrictMode>,
 )

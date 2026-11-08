@@ -19,6 +19,7 @@ import { useReclamosFalsos } from '../hooks/useReclamosFalsos'
 import { useCantor, type Cantor } from '../hooks/useCantor'
 import { hablar, precargarAudios } from '../lib/audio'
 import ControlesSonido from '../components/ControlesSonido'
+import { useWakeLock } from '../lib/wakeLock'
 
 export default function AnfitrionRuta() {
   return <RequiereAdmin>{(sesion) => <Anfitrion sesion={sesion} />}</RequiereAdmin>
@@ -55,6 +56,7 @@ function Anfitrion({ sesion }: { sesion: Session }) {
   const baraja = useBaraja(vivo.sala?.baraja_id ?? null)
   const enLinea = usePresencia(salaId ? codigo : null, { userId, nombre: 'Anfitrión', rol: 'anfitrion' })
   const cantor = useCantor()
+  useWakeLock(!!vivo.sala && !vivo.sala.cerrada) // que la laptop de la TV no se apague
 
   // Precargar TODOS los audios grabados al abrir la sala (la siguiente carta es aleatoria)
   useEffect(() => {
@@ -100,7 +102,7 @@ function Anfitrion({ sesion }: { sesion: Session }) {
 
   return (
     <main className="min-h-dvh">
-      {!vivo.conectado && (
+      {!vivo.conectadoEstable && (
         <div className="fixed inset-x-0 top-0 z-50 bg-rojo py-2 text-center text-lg font-bold text-white">
           Reconectando…
         </div>

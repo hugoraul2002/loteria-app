@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Rye&family=Nunito:wght@400;600;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Rye&family=Alfa+Slab+One&family=Nunito:wght@400;600;700;800;900&display=swap');
 @import 'tailwindcss';
 
 @theme {
@@ -11,6 +11,7 @@
   --color-anil: #233d91;
   --color-frijol: #6b3e1f;
   --font-cartel: 'Rye', Georgia, serif;
+  --font-carta: 'Alfa Slab One', 'Rockwell', Georgia, serif;
   --font-sans: 'Nunito', system-ui, sans-serif;
 }
 
@@ -20,8 +21,21 @@ body,
   min-height: 100%;
 }
 
+/* Las fuentes de cartel solo tienen un grosor: no dejar que el navegador invente una "negrita" */
+.font-cartel,
+.font-carta {
+  font-synthesis: none;
+  font-weight: 400;
+}
+
 body {
-  background: var(--color-papel);
+  /* Papel: crema con una textura muy sutil */
+  background-color: var(--color-papel);
+  background-image:
+    radial-gradient(circle at 20% 30%, rgb(160 120 60 / 0.06) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 70% 80%, rgb(160 120 60 / 0.05) 0 1px, transparent 1.5px),
+    radial-gradient(ellipse at top, rgb(255 255 255 / 0.5), transparent 70%);
+  background-size: 7px 7px, 11px 11px, 100% 100%;
   color: var(--color-tinta);
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
@@ -59,4 +73,36 @@ body {
 .anim-aviso { animation: aviso-entra 350ms ease-out both; }
 @media (prefers-reduced-motion: reduce) {
   .anim-grito, .anim-aviso { animation-duration: 1ms; }
+}
+
+/* ---------- Impresión de tablas (plan B) ---------- */
+.hoja {
+  width: 21.59cm;
+  min-height: 27.94cm;
+  padding: 1.2cm;
+  background: white;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.2);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.hoja-cantor { min-height: auto; }
+
+@page {
+  size: letter;
+  margin: 0;
+}
+
+@media print {
+  body { background: white !important; }
+  .no-imprimir { display: none !important; }
+  .hoja {
+    box-shadow: none;
+    margin: 0;
+    break-after: page;
+  }
+  .hoja:last-child { break-after: auto; }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 }

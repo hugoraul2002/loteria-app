@@ -7,6 +7,7 @@ import { usePresencia } from '../hooks/usePresencia'
 import { supabase } from '../lib/supabase'
 import { mensajeError } from '../lib/errores'
 import { limpiarCodigo, ultimoNombre } from '../lib/preferencias'
+import { useWakeLock } from '../lib/wakeLock'
 import ElegirTabla from '../components/ElegirTabla'
 import Tabla from '../components/Tabla'
 import JuegoJugador from '../components/JuegoJugador'
@@ -49,6 +50,8 @@ export default function SalaJugador() {
   const asignando = useRef(false)
   const tabla = miJugador?.tabla ?? null
   const enJuego = sala?.estado === 'jugando' || sala?.estado === 'pausa'
+  // Pantalla encendida mientras está en la sala abierta (lobby, juego o esperando otra ronda)
+  useWakeLock(!!sala && !sala.cerrada)
   useEffect(() => {
     if (!salaId || !enJuego || tabla || cartas.length === 0 || asignando.current) return
     asignando.current = true
@@ -91,7 +94,7 @@ export default function SalaJugador() {
 
   return (
     <main className={`min-h-dvh ${enJuego && tablaValida ? 'pb-36' : 'pb-10'}`}>
-      {!vivo.conectado && (
+      {!vivo.conectadoEstable && (
         <div className="sticky top-0 z-50 bg-rojo px-4 py-2 text-center font-bold text-white" role="status">
           Reconectando…
         </div>

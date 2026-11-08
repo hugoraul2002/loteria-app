@@ -49,7 +49,7 @@ export default function Carta({ numero, nombre, imagenUrl, className = '', child
             />
           ) : (
             <div
-              className="absolute inset-0 flex items-center justify-center font-cartel text-white"
+              className="absolute inset-0 flex items-center justify-center font-carta text-white"
               style={{ backgroundColor: colorDeNumero(numero), fontSize: '30cqw' }}
               aria-label={nombre}
             >
@@ -57,7 +57,7 @@ export default function Carta({ numero, nombre, imagenUrl, className = '', child
             </div>
           )}
           <span
-            className="absolute top-0 left-0 rounded-br-[3cqw] bg-white/90 font-cartel leading-none text-tinta"
+            className="absolute top-0 left-0 rounded-br-[3cqw] bg-white/90 font-carta leading-none text-tinta"
             style={{ fontSize: '13cqw', padding: '1.5cqw 3cqw 2cqw 2cqw' }}
           >
             {numero}
@@ -65,8 +65,8 @@ export default function Carta({ numero, nombre, imagenUrl, className = '', child
           {children}
         </div>
         <p
-          className="truncate text-center font-cartel leading-tight text-tinta"
-          style={{ fontSize: '11cqw', paddingTop: '2cqw' }}
+          className="line-clamp-2 text-center font-carta leading-[1.05] break-words text-tinta"
+          style={{ fontSize: nombre.length > 14 ? '8cqw' : '10cqw', paddingTop: '2.5cqw' }}
           title={nombre}
         >
           {nombre}

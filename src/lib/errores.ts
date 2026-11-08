@@ -50,6 +50,14 @@ export function mensajeError(err: unknown): string {
     return 'Sin conexión a internet. Revisa tu señal e intenta de nuevo.'
   if (/row-level security/i.test(texto))
     return 'No tienes permiso para hacer eso. ¿Entraste con tu correo de administrador?'
+  if (/jwt|refresh token|session.*(missing|expired)|not authenticated/i.test(texto))
+    return 'Tu sesión expiró. Recarga la página para volver a entrar.'
+  if (/payload too large|maximum allowed size|entity too large/i.test(texto))
+    return 'El archivo es demasiado grande. Prueba con otro más pequeño.'
+  if (/timeout|timed out|aborted/i.test(texto))
+    return 'El servidor tardó mucho en responder. Intenta de nuevo.'
+  if (/5dd|internal server error|service unavailable|bad gateway/i.test(texto))
+    return 'El servidor está ocupado. Espera un momento e intenta de nuevo.'
 
-  return texto ? `Algo salió mal: ${texto}` : 'Algo salió mal. Intenta de nuevo.'
+  return texto ? `Algo salió mal. Intenta de nuevo. (${texto})` : 'Algo salió mal. Intenta de nuevo.'
 }
