@@ -159,6 +159,14 @@ export default function AdminBaraja({ sesion }: { sesion: Session }) {
                     sin verso
                   </span>
                 )}
+                {p.audio_path && (
+                  <span
+                    className="absolute right-1 bottom-[22%] rounded-full bg-verde px-2 py-0.5 text-sm text-white shadow"
+                    title="Tiene audio grabado"
+                  >
+                    🔊
+                  </span>
+                )}
               </button>
             </li>
           ))}

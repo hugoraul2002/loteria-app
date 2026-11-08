@@ -65,9 +65,19 @@ export async function subirFoto(
   personajeId: number,
   foto: { blob: Blob; ext: string },
 ): Promise<string> {
-  const path = `${userId}/${barajaId}/${personajeId}-${Date.now()}.${foto.ext}`
-  const { error } = await supabase.storage.from(BUCKET).upload(path, foto.blob, {
-    contentType: foto.blob.type,
+  return subirArchivo(userId, barajaId, personajeId, foto)
+}
+
+/** Sube una foto o un audio. Ruta: {user_id}/{baraja_id}/{personaje_id}-{timestamp}.{ext} */
+export async function subirArchivo(
+  userId: string,
+  barajaId: number,
+  personajeId: number,
+  archivo: { blob: Blob; ext: string },
+): Promise<string> {
+  const path = `${userId}/${barajaId}/${personajeId}-${Date.now()}.${archivo.ext}`
+  const { error } = await supabase.storage.from(BUCKET).upload(path, archivo.blob, {
+    contentType: archivo.blob.type.split(';')[0] || 'application/octet-stream',
     cacheControl: '31536000',
     upsert: false,
   })

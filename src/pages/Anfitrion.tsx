@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useSalaEnVivo } from '../hooks/useSalaEnVivo'
@@ -16,6 +16,9 @@ import JuegoAnfitrion from '../components/JuegoAnfitrion'
 import GanadorAnfitrion from '../components/GanadorAnfitrion'
 import ConfigRonda from '../components/ConfigRonda'
 import { useReclamosFalsos } from '../hooks/useReclamosFalsos'
+import { useCantor, type Cantor } from '../hooks/useCantor'
+import { hablar, precargarAudios } from '../lib/audio'
+import ControlesSonido from '../components/ControlesSonido'
 
 export default function AnfitrionRuta() {
   return <RequiereAdmin>{(sesion) => <Anfitrion sesion={sesion} />}</RequiereAdmin>
@@ -51,6 +54,28 @@ function Anfitrion({ sesion }: { sesion: Session }) {
   const vivo = useSalaEnVivo(salaId, userId)
   const baraja = useBaraja(vivo.sala?.baraja_id ?? null)
   const enLinea = usePresencia(salaId ? codigo : null, { userId, nombre: 'Anfitrión', rol: 'anfitrion' })
+  const cantor = useCantor()
+
+  // Precargar TODOS los audios grabados al abrir la sala (la siguiente carta es aleatoria)
+  useEffect(() => {
+    if (baraja.lista) void precargarAudios(baraja.personajes.map((p) => p.audio_path))
+  }, [baraja.lista, baraja.personajes])
+
+  // Anunciar al ganador en voz alta (solo cuando ocurre, no al recargar la pantalla)
+  const ganadorId = vivo.sala?.ganador_jugador_id ?? null
+  const ganadorAnunciado = useRef<number | null | undefined>(undefined)
+  useEffect(() => {
+    if (vivo.cargando) return
+    if (ganadorAnunciado.current === undefined) {
+      ganadorAnunciado.current = ganadorId
+      return
+    }
+    if (ganadorId && ganadorId !== ganadorAnunciado.current && !cantor.silencio) {
+      const nombre = vivo.jugadores.find((j) => j.id === ganadorId)?.nombre ?? ''
+      hablar(`¡Lotería! Ganó ${nombre}`, cantor.voz)
+    }
+    ganadorAnunciado.current = ganadorId
+  }, [ganadorId, vivo.cargando, vivo.jugadores, cantor.silencio, cantor.voz])
 
   const error = errorSala ?? vivo.error ?? baraja.error
   if (error) {
@@ -82,7 +107,13 @@ function Anfitrion({ sesion }: { sesion: Session }) {
       )}
       <PapelPicado />
       {sala.estado === 'lobby' && (
-        <Lobby sala={sala} jugadores={vivo.jugadores} enLinea={enLinea} totalCartas={baraja.personajes.length} />
+        <Lobby
+          sala={sala}
+          jugadores={vivo.jugadores}
+          enLinea={enLinea}
+          totalCartas={baraja.personajes.length}
+          cantor={cantor}
+        />
       )}
       {(sala.estado === 'jugando' || sala.estado === 'pausa') && (
         <JuegoAnfitrion
@@ -92,6 +123,7 @@ function Anfitrion({ sesion }: { sesion: Session }) {
           enLinea={enLinea}
           personajes={baraja.personajes}
           porId={baraja.porId}
+          cantor={cantor}
         />
       )}
       {sala.estado === 'terminada' && (
@@ -114,11 +146,13 @@ function Lobby({
   jugadores,
   enLinea,
   totalCartas,
+  cantor,
 }: {
   sala: Sala
   jugadores: Jugador[]
   enLinea: Set<string>
   totalCartas: number
+  cantor: Cantor
 }) {
   const navegar = useNavigate()
   const [ocupado, setOcupado] = useState(false)
@@ -142,6 +176,7 @@ function Lobby({
   }
 
   async function comenzar() {
+    if (!cantor.desbloqueado) cantor.desbloquear() // aprovechar el clic para permitir el audio
     setOcupado(true)
     setError(null)
     const { error: err } = await supabase.rpc('cambiar_estado', { p_sala_id: sala.id, p_estado: 'jugando' })
@@ -215,6 +250,11 @@ function Lobby({
           {listos > 0 && (
             <p className="-mt-2 text-sm text-tinta/60">Si cambias el tamaño, todos vuelven a elegir tabla.</p>
           )}
+
+          <div>
+            <p className="mb-2 text-lg font-bold">Sonido del cantor</p>
+            <ControlesSonido cantor={cantor} />
+          </div>
 
           {error && (
             <p role="alert" className="rounded-xl bg-rojo/10 px-4 py-3 font-semibold text-rojo">

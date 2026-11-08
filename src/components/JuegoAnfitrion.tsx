@@ -5,6 +5,8 @@ import { mensajeError } from '../lib/errores'
 import { INTERVALO_MAX, INTERVALO_MIN } from '../lib/preferencias'
 import { useModoAutomatico } from '../hooks/useModoAutomatico'
 import Carta from './Carta'
+import ControlesSonido from './ControlesSonido'
+import type { Cantor } from '../hooks/useCantor'
 
 type Props = {
   sala: Sala
@@ -13,10 +15,11 @@ type Props = {
   enLinea: Set<string>
   personajes: Personaje[]
   porId: Map<number, Personaje>
+  cantor: Cantor
 }
 
 /** Pantalla del cantor en la TV mientras se juega (estado jugando o pausa). */
-export default function JuegoAnfitrion({ sala, cartas, jugadores, enLinea, personajes, porId }: Props) {
+export default function JuegoAnfitrion({ sala, cartas, jugadores, enLinea, personajes, porId, cantor }: Props) {
   const [sacando, setSacando] = useState(false)
   const [cambiando, setCambiando] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -27,6 +30,20 @@ export default function JuegoAnfitrion({ sala, cartas, jugadores, enLinea, perso
   const ultima = cartas.at(-1)
   const actual = ultima ? porId.get(ultima.personaje_id) : undefined
   const anteriores = cartas.slice(-6, -1).reverse()
+
+  // Cantar cada carta NUEVA. La que ya estaba al abrir/recargar la pantalla no se canta.
+  const cantada = useRef<number | null>(ultima?.id ?? null)
+  const cantarCarta = cantor.cantar
+  useEffect(() => {
+    if (!ultima || !actual || ultima.id === cantada.current) return
+    cantada.current = ultima.id
+    cantarCarta(actual)
+  }, [ultima, actual, cantarCarta])
+
+  // Cualquier toque o tecla en esta pantalla sirve para desbloquear el audio
+  const desbloquearSiHaceFalta = () => {
+    if (!cantor.desbloqueado) cantor.desbloquear()
+  }
 
   /** true = salió carta, null = ya no quedan, false = falló */
   const sacar = useCallback(async (): Promise<boolean | null> => {
@@ -62,11 +79,14 @@ export default function JuegoAnfitrion({ sala, cartas, jugadores, enLinea, perso
   useEffect(() => {
     const alTecla = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return
+      desbloquearSiHaceFalta()
       if ((e.key === ' ' || e.key === 'ArrowRight') && jugando) {
         e.preventDefault()
         void sacar()
       } else if (e.key.toLowerCase() === 'p') {
         void pausar(jugando)
+      } else if (e.key.toLowerCase() === 'r' && actual) {
+        cantor.cantar(actual)
       }
     }
     window.addEventListener('keydown', alTecla)
@@ -85,7 +105,18 @@ export default function JuegoAnfitrion({ sala, cartas, jugadores, enLinea, perso
   const conectados = jugadores.filter((j) => enLinea.has(j.user_id)).length
 
   return (
-    <div className="flex min-h-[calc(100dvh-2.5rem)] flex-col gap-[2vh] p-[2vw] pt-[1vh]">
+    <div
+      className="flex min-h-[calc(100dvh-2.5rem)] flex-col gap-[2vh] p-[2vw] pt-[1vh]"
+      onPointerDownCapture={desbloquearSiHaceFalta}
+    >
+      {!cantor.desbloqueado && !cantor.silencio && (
+        <button
+          onClick={cantor.desbloquear}
+          className="anim-carta rounded-2xl border-4 border-tinta bg-mostaza px-4 py-3 text-xl font-extrabold shadow"
+        >
+          🔇 El navegador bloqueó el sonido. Toca aquí para activarlo 🔊
+        </button>
+      )}
       <div className="grid flex-1 items-center gap-[3vw] lg:grid-cols-[auto_minmax(0,1fr)]">
         {/* Carta actual, enorme */}
         <div className="flex justify-center">
@@ -207,6 +238,17 @@ export default function JuegoAnfitrion({ sala, cartas, jugadores, enLinea, perso
             <span className="min-w-[7rem] text-lg font-semibold tabular-nums">Siguiente en {faltan} s</span>
           )}
         </div>
+
+        <button
+          onClick={() => actual && cantor.cantar(actual)}
+          disabled={!actual || cantor.silencio}
+          className="min-h-16 rounded-2xl border-4 border-tinta bg-white px-5 text-xl font-extrabold disabled:opacity-40"
+          title="Repetir (tecla R)"
+        >
+          🔁 Repetir
+        </button>
+
+        <ControlesSonido cantor={cantor} compacto />
 
         <button
           onClick={() => setVerTodas(true)}

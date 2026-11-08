@@ -6,11 +6,13 @@ import {
   borrarArchivos,
   cargarImagen,
   recortarYComprimir,
+  subirArchivo,
   subirFoto,
   type Recorte,
 } from '../lib/imagenes'
 import Carta from './Carta'
 import Recortador from './Recortador'
+import GrabadorAudio, { type AudioGrabado } from './GrabadorAudio'
 
 export const MAX_VERSO = 200
 
@@ -42,6 +44,8 @@ export default function EditorCarta({
   const [verso, setVerso] = useState(personaje?.verso ?? '')
   const [fotoNueva, setFotoNueva] = useState<HTMLImageElement | null>(null)
   const [quitarFoto, setQuitarFoto] = useState(false)
+  const [audioNuevo, setAudioNuevo] = useState<AudioGrabado | null>(null)
+  const [quitarAudio, setQuitarAudio] = useState(false)
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [confirmarBorrar, setConfirmarBorrar] = useState(false)
@@ -97,6 +101,7 @@ export default function EditorCarta({
     setError(null)
     const versoLimpio = verso.trim() || null
     const fotoAnterior = actual?.imagen_path ?? null
+    const audioAnterior = actual?.audio_path ?? null
 
     try {
       // 1. Crear o actualizar los datos de texto
@@ -130,13 +135,35 @@ export default function EditorCarta({
         imagenPath = null
       }
 
+      // 2b. Subir el audio grabado
+      let audioPath = fila.audio_path
+      if (audioNuevo) {
+        try {
+          audioPath = await subirArchivo(userId, barajaId, fila.id, audioNuevo)
+        } catch (errAudio) {
+          if (imagenPath && imagenPath !== fila.imagen_path) await borrarArchivos([imagenPath])
+          throw new Error(
+            `El audio no se pudo subir (${mensajeError(errAudio)}).${esNueva ? ' La carta sí se creó.' : ''} Intenta de nuevo.`,
+          )
+        }
+      } else if (quitarAudio) {
+        audioPath = null
+      }
+
       // 3. Guardar cambios
-      const cambios = { numero: num, nombre: nombreLimpio, verso: versoLimpio, imagen_path: imagenPath }
+      const cambios = {
+        numero: num,
+        nombre: nombreLimpio,
+        verso: versoLimpio,
+        imagen_path: imagenPath,
+        audio_path: audioPath,
+      }
       const yaEstaba =
         fila.numero === num &&
         fila.nombre === nombreLimpio &&
         fila.verso === versoLimpio &&
-        fila.imagen_path === imagenPath
+        fila.imagen_path === imagenPath &&
+        fila.audio_path === audioPath
       if (!yaEstaba) {
         const { data, error: err } = await supabase
           .from('personajes')
@@ -145,15 +172,22 @@ export default function EditorCarta({
           .select()
           .single()
         if (err) {
-          // No dejar fotos huérfanas
-          if (imagenPath && imagenPath !== fotoAnterior) await borrarArchivos([imagenPath])
+          // No dejar archivos huérfanos
+          await borrarArchivos([
+            imagenPath !== fotoAnterior ? imagenPath : null,
+            audioPath !== audioAnterior ? audioPath : null,
+          ])
           throw err
         }
         fila = data
       }
 
       // 4. Borrar la foto vieja si se reemplazó o se quitó
-      if (fotoAnterior && fotoAnterior !== fila.imagen_path) await borrarArchivos([fotoAnterior])
+      await borrarArchivos([
+        fotoAnterior !== fila.imagen_path ? fotoAnterior : null,
+        audioAnterior !== fila.audio_path ? audioAnterior : null,
+      ])
+      if (audioNuevo) URL.revokeObjectURL(audioNuevo.url)
 
       onGuardado(fila)
       onCerrar()
@@ -311,6 +345,14 @@ export default function EditorCarta({
                 {verso.length}/{MAX_VERSO}
               </span>
             </label>
+            <GrabadorAudio
+              audioActual={urlPublica(actual?.audio_path)}
+              nuevo={audioNuevo}
+              onGrabado={setAudioNuevo}
+              quitar={quitarAudio}
+              onQuitar={setQuitarAudio}
+              disabled={guardando}
+            />
           </section>
         </div>
 
