@@ -9,6 +9,7 @@ import { mensajeError } from '../lib/errores'
 import { limpiarCodigo, ultimoNombre } from '../lib/preferencias'
 import ElegirTabla from '../components/ElegirTabla'
 import Tabla from '../components/Tabla'
+import JuegoJugador from '../components/JuegoJugador'
 import BarraCarga from '../components/BarraCarga'
 import PapelPicado from '../components/PapelPicado'
 
@@ -85,8 +86,6 @@ export default function SalaJugador() {
   }
 
   const tablaValida = tabla && tabla.length === sala.tamano_tabla ** 2 ? tabla : null
-  const ultima = cartas.at(-1)
-  const ultimaCarta = ultima ? baraja.porId.get(ultima.personaje_id) : undefined
 
   return (
     <main className="min-h-dvh pb-10">
@@ -142,16 +141,14 @@ export default function SalaJugador() {
 
         {enJuego && (
           <>
-            {ultimaCarta && (
-              <p className="rounded-xl bg-white px-4 py-3 text-center text-lg">
-                Última carta: <strong className="font-cartel">{ultimaCarta.nombre}</strong>
-              </p>
-            )}
-            {sala.estado === 'pausa' && (
-              <p className="rounded-xl bg-mostaza px-4 py-3 text-center text-lg font-bold">⏸️ Juego en pausa</p>
-            )}
             {tablaValida ? (
-              <Tabla tabla={tablaValida} porId={baraja.porId} />
+              <JuegoJugador
+                sala={sala}
+                cartas={cartas}
+                tabla={tablaValida}
+                marcasServidor={miJugador?.marcas ?? []}
+                porId={baraja.porId}
+              />
             ) : cartas.length === 0 ? (
               <ElegirTabla
                 salaId={sala.id}

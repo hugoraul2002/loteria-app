@@ -12,6 +12,7 @@ import { RequiereAdmin } from '../components/AdminLayout'
 import QRSala from '../components/QRSala'
 import BarraCarga from '../components/BarraCarga'
 import PapelPicado from '../components/PapelPicado'
+import JuegoAnfitrion from '../components/JuegoAnfitrion'
 
 export const MODOS: { valor: ModoVictoria; texto: string; solo4?: boolean }[] = [
   { valor: 'llena', texto: 'Tabla llena' },
@@ -84,12 +85,29 @@ function Anfitrion({ sesion }: { sesion: Session }) {
         </div>
       )}
       <PapelPicado />
-      {sala.estado === 'lobby' ? (
+      {sala.estado === 'lobby' && (
         <Lobby sala={sala} jugadores={vivo.jugadores} enLinea={enLinea} totalCartas={baraja.personajes.length} />
-      ) : (
-        <p className="p-10 text-center text-2xl font-bold">
-          La ronda está en estado “{sala.estado}”. La pantalla de juego llega en la Fase 3.
-        </p>
+      )}
+      {(sala.estado === 'jugando' || sala.estado === 'pausa') && (
+        <JuegoAnfitrion
+          sala={sala}
+          cartas={vivo.cartas}
+          jugadores={vivo.jugadores}
+          enLinea={enLinea}
+          personajes={baraja.personajes}
+          porId={baraja.porId}
+        />
+      )}
+      {sala.estado === 'terminada' && (
+        <div className="flex flex-col items-center gap-4 p-10 text-center">
+          <p className="font-cartel text-5xl text-rojo">Ronda terminada</p>
+          <p className="text-2xl">
+            {sala.ganador_jugador_id
+              ? `Ganó ${vivo.jugadores.find((j) => j.id === sala.ganador_jugador_id)?.nombre ?? 'alguien'}`
+              : `Salieron las ${vivo.cartas.length} cartas.`}
+          </p>
+          <p className="text-tinta/70">La celebración y la nueva ronda llegan en la Fase 4.</p>
+        </div>
       )}
     </main>
   )
@@ -125,6 +143,14 @@ function Lobby({
       p_tamano: tamano,
       p_modo: modoFinal,
     })
+    setOcupado(false)
+    if (err) setError(mensajeError(err))
+  }
+
+  async function comenzar() {
+    setOcupado(true)
+    setError(null)
+    const { error: err } = await supabase.rpc('cambiar_estado', { p_sala_id: sala.id, p_estado: 'jugando' })
     setOcupado(false)
     if (err) setError(mensajeError(err))
   }
@@ -235,7 +261,22 @@ function Lobby({
           )}
 
           <div className="flex flex-wrap items-center gap-3 border-t-2 border-tinta/10 pt-4">
-            <p className="flex-1 text-tinta/70">El botón “¡Comenzar!” llega en la Fase 3.</p>
+            <button
+              onClick={comenzar}
+              disabled={ocupado || listos === 0}
+              className="min-h-16 flex-1 rounded-2xl bg-rojo px-6 text-3xl font-extrabold text-white shadow-lg disabled:opacity-40"
+            >
+              ¡Comenzar!
+            </button>
+            {listos === 0 && (
+              <p className="w-full text-tinta/70">Para comenzar, al menos un jugador debe elegir su tabla.</p>
+            )}
+            {listos > 0 && listos < jugadores.length && (
+              <p className="w-full text-tinta/70">
+                {jugadores.length - listos} todavía están eligiendo; si comienzas, el servidor les dará una tabla
+                cuando salga la primera carta.
+              </p>
+            )}
             {confirmarCierre ? (
               <span className="flex items-center gap-2">
                 <span className="font-semibold">¿Cerrar la sala?</span>

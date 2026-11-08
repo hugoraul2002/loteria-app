@@ -35,3 +35,18 @@ export function limpiarCodigo(texto: string): string {
     .replace(/[^A-Z]/g, '')
     .slice(0, 4)
 }
+
+const AUTO_MARCAR = 'loteria.autoMarcar'
+const INTERVALO = 'loteria.intervaloAuto'
+
+export const leerAutoMarcar = () => leer(AUTO_MARCAR) === '1'
+export const guardarAutoMarcar = (v: boolean) => escribir(AUTO_MARCAR, v ? '1' : '0')
+
+export const INTERVALO_MIN = 8
+export const INTERVALO_MAX = 30
+/** Segundos entre cartas en modo automático (8–30, 12 por defecto). */
+export function leerIntervalo(): number {
+  const n = Number(leer(INTERVALO))
+  return Number.isFinite(n) && n >= INTERVALO_MIN && n <= INTERVALO_MAX ? n : 12
+}
+export const guardarIntervalo = (s: number) => escribir(INTERVALO, String(s))
