@@ -1,0 +1,12 @@
+node_modules
+dist
+dev-dist
+*.local
+.env.local
+.env*.local
+.vercel
+*.log
+.DS_Store
+
+# Capturas de pantalla para depurar
+captura*.png
