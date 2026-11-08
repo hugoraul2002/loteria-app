@@ -10,6 +10,8 @@ import { limpiarCodigo, ultimoNombre } from '../lib/preferencias'
 import ElegirTabla from '../components/ElegirTabla'
 import Tabla from '../components/Tabla'
 import JuegoJugador from '../components/JuegoJugador'
+import BotonLoteria from '../components/BotonLoteria'
+import GanadorJugador from '../components/GanadorJugador'
 import BarraCarga from '../components/BarraCarga'
 import PapelPicado from '../components/PapelPicado'
 
@@ -88,7 +90,7 @@ export default function SalaJugador() {
   const tablaValida = tabla && tabla.length === sala.tamano_tabla ** 2 ? tabla : null
 
   return (
-    <main className="min-h-dvh pb-10">
+    <main className={`min-h-dvh ${enJuego && tablaValida ? 'pb-36' : 'pb-10'}`}>
       {!vivo.conectado && (
         <div className="sticky top-0 z-50 bg-rojo px-4 py-2 text-center font-bold text-white" role="status">
           Reconectando…
@@ -164,11 +166,17 @@ export default function SalaJugador() {
         )}
 
         {sala.estado === 'terminada' && (
-          <p className="rounded-xl bg-white px-4 py-6 text-center text-xl font-bold">
-            La ronda terminó. Espera a que el anfitrión empiece otra. 🎉
-          </p>
+          <GanadorJugador
+            key={sala.ronda}
+            sala={sala}
+            jugadores={jugadores}
+            miJugador={miJugador}
+            cartas={cartas}
+            porId={baraja.porId}
+          />
         )}
       </div>
+      {enJuego && tablaValida && <BotonLoteria salaId={sala.id} />}
     </main>
   )
 }

@@ -11,20 +11,28 @@ type Props = {
   encima?: (personajeId: number) => React.ReactNode
   /** Si se da, cada casilla es un botón */
   onTocar?: (personajeId: number) => void
+  /** Índices de casillas a resaltar (patrón ganador); las demás se apagan. */
+  resaltar?: Set<number>
 }
 
 /** Cuadrícula n×n de cartas (la tabla de un jugador). */
-export default function Tabla({ tabla, porId, className = '', encima, onTocar }: Props) {
+export default function Tabla({ tabla, porId, className = '', encima, onTocar, resaltar }: Props) {
   const n = Math.round(Math.sqrt(tabla.length))
   return (
     <div
       className={`grid gap-[1.5%] rounded-xl border-4 border-tinta bg-mostaza p-[2%] shadow-lg ${className}`}
       style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}
     >
-      {tabla.map((id) => {
+      {tabla.map((id, i) => {
         const p = porId.get(id)
+        const estilo = !resaltar
+          ? ''
+          : resaltar.has(i)
+            ? 'rounded-[6%] ring-[0.4rem] ring-rosa ring-offset-2 ring-offset-mostaza relative z-10'
+            : 'opacity-35 grayscale'
         const carta = (
           <Carta
+            className={estilo}
             numero={p?.numero ?? 0}
             nombre={p?.nombre ?? '…'}
             imagenUrl={urlPublica(p?.imagen_path)}

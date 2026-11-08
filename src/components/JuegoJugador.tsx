@@ -6,6 +6,7 @@ import { useMarcas } from '../hooks/useMarcas'
 import Carta from './Carta'
 import Tabla from './Tabla'
 import Frijolito from './Frijolito'
+import PatronMini from './PatronMini'
 
 type Props = {
   sala: Sala
@@ -94,6 +95,11 @@ export default function JuegoJugador({ sala, cartas, tabla, marcasServidor, porI
           )}
         </div>
       </button>
+
+      <div className="flex items-center justify-between gap-2 rounded-xl bg-white/70 px-3 py-2">
+        <span className="text-sm font-semibold text-tinta/60">Se gana con:</span>
+        <PatronMini n={sala.tamano_tabla} modo={sala.modo_victoria} />
+      </div>
 
       {sala.estado === 'pausa' && (
         <p className="rounded-xl bg-mostaza px-4 py-3 text-center text-lg font-bold">⏸️ Juego en pausa</p>

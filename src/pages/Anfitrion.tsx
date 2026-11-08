@@ -7,19 +7,15 @@ import { usePresencia } from '../hooks/usePresencia'
 import { supabase } from '../lib/supabase'
 import { mensajeError } from '../lib/errores'
 import { limpiarCodigo } from '../lib/preferencias'
-import { minimoCartas, type Jugador, type ModoVictoria, type Sala } from '../lib/database.types'
+import type { Jugador, ModoVictoria, Sala } from '../lib/database.types'
 import { RequiereAdmin } from '../components/AdminLayout'
 import QRSala from '../components/QRSala'
 import BarraCarga from '../components/BarraCarga'
 import PapelPicado from '../components/PapelPicado'
 import JuegoAnfitrion from '../components/JuegoAnfitrion'
-
-export const MODOS: { valor: ModoVictoria; texto: string; solo4?: boolean }[] = [
-  { valor: 'llena', texto: 'Tabla llena' },
-  { valor: 'linea', texto: 'Línea' },
-  { valor: 'esquinas', texto: '4 esquinas' },
-  { valor: 'centro', texto: 'Centro', solo4: true },
-]
+import GanadorAnfitrion from '../components/GanadorAnfitrion'
+import ConfigRonda from '../components/ConfigRonda'
+import { useReclamosFalsos } from '../hooks/useReclamosFalsos'
 
 export default function AnfitrionRuta() {
   return <RequiereAdmin>{(sesion) => <Anfitrion sesion={sesion} />}</RequiereAdmin>
@@ -99,16 +95,16 @@ function Anfitrion({ sesion }: { sesion: Session }) {
         />
       )}
       {sala.estado === 'terminada' && (
-        <div className="flex flex-col items-center gap-4 p-10 text-center">
-          <p className="font-cartel text-5xl text-rojo">Ronda terminada</p>
-          <p className="text-2xl">
-            {sala.ganador_jugador_id
-              ? `Ganó ${vivo.jugadores.find((j) => j.id === sala.ganador_jugador_id)?.nombre ?? 'alguien'}`
-              : `Salieron las ${vivo.cartas.length} cartas.`}
-          </p>
-          <p className="text-tinta/70">La celebración y la nueva ronda llegan en la Fase 4.</p>
-        </div>
+        <GanadorAnfitrion
+          key={sala.ronda}
+          sala={sala}
+          jugadores={vivo.jugadores}
+          cartas={vivo.cartas}
+          personajes={baraja.personajes}
+          porId={baraja.porId}
+        />
       )}
+      <AvisosReclamos salaId={sala.id} ronda={sala.ronda} jugadores={vivo.jugadores} />
     </main>
   )
 }
@@ -132,9 +128,7 @@ function Lobby({
   const n = sala.tamano_tabla
   const listos = jugadores.filter((j) => j.tabla && j.tabla.length === n * n).length
 
-  async function configurar(tamano: number, modo: ModoVictoria) {
-    // "Centro" solo existe en 4×4
-    const modoFinal = tamano === 3 && modo === 'centro' ? 'llena' : modo
+  async function configurar(tamano: number, modoFinal: ModoVictoria) {
     if (tamano === sala.tamano_tabla && modoFinal === sala.modo_victoria) return
     setOcupado(true)
     setError(null)
@@ -211,48 +205,16 @@ function Lobby({
         </div>
 
         <div className="flex flex-col gap-4 rounded-3xl border-4 border-tinta bg-white p-5">
-          <div>
-            <p className="mb-2 text-lg font-bold">Tamaño de tabla</p>
-            <div className="flex gap-2">
-              {[3, 4].map((t) => {
-                const alcanza = totalCartas >= minimoCartas(t)
-                return (
-                  <button
-                    key={t}
-                    onClick={() => configurar(t, sala.modo_victoria)}
-                    disabled={ocupado || !alcanza}
-                    title={alcanza ? undefined : `Se necesitan ${minimoCartas(t)} cartas`}
-                    className={`min-h-14 flex-1 rounded-xl border-4 text-xl font-extrabold disabled:opacity-40 ${
-                      n === t ? 'border-tinta bg-anil text-white' : 'border-tinta/30 bg-white'
-                    }`}
-                  >
-                    {t}×{t}
-                  </button>
-                )
-              })}
-            </div>
-            {listos > 0 && (
-              <p className="mt-1 text-sm text-tinta/60">Si cambias el tamaño, todos vuelven a elegir tabla.</p>
-            )}
-          </div>
-          <div>
-            <p className="mb-2 text-lg font-bold">¿Cómo se gana?</p>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {MODOS.map((m) => (
-                <button
-                  key={m.valor}
-                  onClick={() => configurar(n, m.valor)}
-                  disabled={ocupado || (m.solo4 && n !== 4)}
-                  className={`min-h-14 rounded-xl border-4 text-lg font-bold disabled:opacity-40 ${
-                    sala.modo_victoria === m.valor ? 'border-tinta bg-verde text-white' : 'border-tinta/30 bg-white'
-                  }`}
-                >
-                  {m.texto}
-                  {m.solo4 && <span className="block text-xs font-semibold">solo 4×4</span>}
-                </button>
-              ))}
-            </div>
-          </div>
+          <ConfigRonda
+            tamano={n}
+            modo={sala.modo_victoria}
+            totalCartas={totalCartas}
+            disabled={ocupado}
+            onCambiar={configurar}
+          />
+          {listos > 0 && (
+            <p className="-mt-2 text-sm text-tinta/60">Si cambias el tamaño, todos vuelven a elegir tabla.</p>
+          )}
 
           {error && (
             <p role="alert" className="rounded-xl bg-rojo/10 px-4 py-3 font-semibold text-rojo">
@@ -302,6 +264,24 @@ function Lobby({
           </div>
         </div>
       </section>
+    </div>
+  )
+}
+
+/** Aviso pequeño y temporal en la TV cuando alguien grita lotería sin tenerla. */
+function AvisosReclamos({ salaId, ronda, jugadores }: { salaId: number; ronda: number; jugadores: Jugador[] }) {
+  const avisos = useReclamosFalsos(salaId, ronda, jugadores)
+  if (avisos.length === 0) return null
+  return (
+    <div className="pointer-events-none fixed top-14 right-4 z-50 flex flex-col items-end gap-2" aria-live="polite">
+      {avisos.map((a) => (
+        <p
+          key={a.id}
+          className="anim-aviso rounded-2xl border-4 border-tinta bg-mostaza px-5 py-3 text-[clamp(1.1rem,1.8vw,1.8rem)] font-bold shadow-xl"
+        >
+          📢 {a.nombre} gritó lotería… <span className="text-rojo">¡pero no!</span> 🙈
+        </p>
+      ))}
     </div>
   )
 }
