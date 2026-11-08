@@ -1,0 +1,51 @@
+import type { Personaje } from '../lib/database.types'
+import { urlPublica } from '../lib/supabase'
+import Carta from './Carta'
+
+type Props = {
+  /** ids de personajes, fila por fila */
+  tabla: number[]
+  porId: Map<number, Personaje>
+  className?: string
+  /** Contenido extra sobre cada carta (frijolito, resaltado…) */
+  encima?: (personajeId: number) => React.ReactNode
+  /** Si se da, cada casilla es un botón */
+  onTocar?: (personajeId: number) => void
+}
+
+/** Cuadrícula n×n de cartas (la tabla de un jugador). */
+export default function Tabla({ tabla, porId, className = '', encima, onTocar }: Props) {
+  const n = Math.round(Math.sqrt(tabla.length))
+  return (
+    <div
+      className={`grid gap-[1.5%] rounded-xl border-4 border-tinta bg-mostaza p-[2%] shadow-lg ${className}`}
+      style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}
+    >
+      {tabla.map((id) => {
+        const p = porId.get(id)
+        const carta = (
+          <Carta
+            numero={p?.numero ?? 0}
+            nombre={p?.nombre ?? '…'}
+            imagenUrl={urlPublica(p?.imagen_path)}
+          >
+            {encima?.(id)}
+          </Carta>
+        )
+        return onTocar ? (
+          <button
+            key={id}
+            type="button"
+            onClick={() => onTocar(id)}
+            className="block w-full text-left active:scale-95"
+            aria-label={p?.nombre}
+          >
+            {carta}
+          </button>
+        ) : (
+          <div key={id}>{carta}</div>
+        )
+      })}
+    </div>
+  )
+}

@@ -1,0 +1,207 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link, Navigate, useParams } from 'react-router-dom'
+import { useSesionAnonima } from '../hooks/useSesion'
+import { useSalaEnVivo } from '../hooks/useSalaEnVivo'
+import { useBaraja } from '../hooks/useBaraja'
+import { usePresencia } from '../hooks/usePresencia'
+import { supabase } from '../lib/supabase'
+import { mensajeError } from '../lib/errores'
+import { limpiarCodigo, ultimoNombre } from '../lib/preferencias'
+import ElegirTabla from '../components/ElegirTabla'
+import Tabla from '../components/Tabla'
+import BarraCarga from '../components/BarraCarga'
+import PapelPicado from '../components/PapelPicado'
+
+export default function SalaJugador() {
+  const codigo = limpiarCodigo(useParams().codigo ?? '')
+  const nombreGuardado = ultimoNombre()
+  const sesion = useSesionAnonima()
+  const userId = sesion.estado === 'lista' ? sesion.sesion.user.id : null
+
+  // 1. Entrar (o reconectar) a la sala: unirse_sala devuelve el mismo jugador si ya existía.
+  const [salaId, setSalaId] = useState<number | null>(null)
+  const [errorEntrada, setErrorEntrada] = useState<string | null>(null)
+  useEffect(() => {
+    if (!userId || !nombreGuardado || codigo.length !== 4) return
+    let activo = true
+    supabase.rpc('unirse_sala', { p_codigo: codigo, p_nombre: nombreGuardado }).then(({ data, error }) => {
+      if (!activo) return
+      if (error || !data) setErrorEntrada(mensajeError(error))
+      else setSalaId(data.sala_id)
+    })
+    return () => {
+      activo = false
+    }
+  }, [userId, codigo, nombreGuardado])
+
+  // 2. Estado en vivo, cartas de la baraja y presencia
+  const vivo = useSalaEnVivo(salaId, userId)
+  const { sala, miJugador, jugadores, cartas, recargar } = vivo
+  const baraja = useBaraja(sala?.baraja_id ?? null)
+  usePresencia(salaId ? codigo : null, userId ? { userId, nombre: miJugador?.nombre ?? nombreGuardado ?? '', rol: 'jugador' } : null)
+
+  const [cambiandoTabla, setCambiandoTabla] = useState(false)
+
+  // 3. Llegó tarde (ya salieron cartas) y no tiene tabla: el servidor le asigna una.
+  const asignando = useRef(false)
+  const tabla = miJugador?.tabla ?? null
+  const enJuego = sala?.estado === 'jugando' || sala?.estado === 'pausa'
+  useEffect(() => {
+    if (!salaId || !enJuego || tabla || cartas.length === 0 || asignando.current) return
+    asignando.current = true
+    supabase.rpc('elegir_tabla', { p_sala_id: salaId, p_tabla: [] }).then(({ error }) => {
+      asignando.current = false
+      if (error) setErrorEntrada(mensajeError(error))
+      else void recargar()
+    })
+  }, [salaId, enJuego, tabla, cartas.length, recargar])
+
+  if (codigo.length !== 4) return <Navigate to="/" replace />
+  if (!nombreGuardado) return <Navigate to={`/?c=${codigo}`} replace />
+
+  if (errorEntrada || vivo.error || sesion.estado === 'error') {
+    return (
+      <Aviso titulo="¡Ups!">
+        <p>{errorEntrada ?? vivo.error ?? (sesion.estado === 'error' ? sesion.mensaje : '')}</p>
+      </Aviso>
+    )
+  }
+
+  if (sala?.cerrada) {
+    return (
+      <Aviso titulo="Se acabó la lotería">
+        <p>El anfitrión cerró la sala. ¡Gracias por jugar!</p>
+      </Aviso>
+    )
+  }
+
+  if (!sala || vivo.cargando || !baraja.lista) {
+    return (
+      <main className="min-h-dvh">
+        <PapelPicado />
+        <BarraCarga avance={sala ? baraja.avance : 0} texto={sala ? 'Cargando cartas…' : 'Entrando a la sala…'} />
+      </main>
+    )
+  }
+
+  const tablaValida = tabla && tabla.length === sala.tamano_tabla ** 2 ? tabla : null
+  const ultima = cartas.at(-1)
+  const ultimaCarta = ultima ? baraja.porId.get(ultima.personaje_id) : undefined
+
+  return (
+    <main className="min-h-dvh pb-10">
+      {!vivo.conectado && (
+        <div className="sticky top-0 z-50 bg-rojo px-4 py-2 text-center font-bold text-white" role="status">
+          Reconectando…
+        </div>
+      )}
+      <PapelPicado />
+      <header className="mx-auto flex max-w-lg items-center justify-between gap-2 px-4 pt-2">
+        <div>
+          <p className="text-sm text-tinta/60">Sala</p>
+          <p className="font-mono text-2xl font-bold tracking-widest">{sala.codigo}</p>
+        </div>
+        <div className="text-right">
+          <p className="text-sm text-tinta/60">Jugando como</p>
+          <p className="text-xl font-extrabold">{miJugador?.nombre ?? nombreGuardado}</p>
+        </div>
+      </header>
+
+      <div className="mx-auto flex max-w-lg flex-col gap-4 px-4 pt-3">
+        {sala.estado === 'lobby' && (
+          <>
+            {!tablaValida || cambiandoTabla ? (
+              <ElegirTabla
+                salaId={sala.id}
+                tamano={sala.tamano_tabla}
+                ronda={sala.ronda}
+                porId={baraja.porId}
+                onElegida={() => {
+                  setCambiandoTabla(false)
+                  void vivo.recargar()
+                }}
+                onCancelar={tablaValida ? () => setCambiandoTabla(false) : undefined}
+              />
+            ) : (
+              <>
+                <p className="rounded-xl bg-verde px-4 py-3 text-center text-lg font-bold text-white">
+                  ✅ ¡Lista tu tabla! Esperando a que empiece el juego…
+                </p>
+                <Tabla tabla={tablaValida} porId={baraja.porId} />
+                <button
+                  onClick={() => setCambiandoTabla(true)}
+                  className="min-h-12 rounded-xl border-2 border-tinta bg-white font-bold"
+                >
+                  🔀 Cambiar de tabla
+                </button>
+              </>
+            )}
+            <ListaJugadores nombres={jugadores.map((j) => j.nombre)} />
+          </>
+        )}
+
+        {enJuego && (
+          <>
+            {ultimaCarta && (
+              <p className="rounded-xl bg-white px-4 py-3 text-center text-lg">
+                Última carta: <strong className="font-cartel">{ultimaCarta.nombre}</strong>
+              </p>
+            )}
+            {sala.estado === 'pausa' && (
+              <p className="rounded-xl bg-mostaza px-4 py-3 text-center text-lg font-bold">⏸️ Juego en pausa</p>
+            )}
+            {tablaValida ? (
+              <Tabla tabla={tablaValida} porId={baraja.porId} />
+            ) : cartas.length === 0 ? (
+              <ElegirTabla
+                salaId={sala.id}
+                tamano={sala.tamano_tabla}
+                ronda={sala.ronda}
+                porId={baraja.porId}
+                onElegida={() => void vivo.recargar()}
+              />
+            ) : (
+              <p className="text-center text-lg font-semibold">Llegaste tarde: te estamos dando una tabla…</p>
+            )}
+          </>
+        )}
+
+        {sala.estado === 'terminada' && (
+          <p className="rounded-xl bg-white px-4 py-6 text-center text-xl font-bold">
+            La ronda terminó. Espera a que el anfitrión empiece otra. 🎉
+          </p>
+        )}
+      </div>
+    </main>
+  )
+}
+
+function ListaJugadores({ nombres }: { nombres: string[] }) {
+  return (
+    <section className="rounded-2xl border-2 border-tinta/20 bg-white/70 p-4">
+      <h3 className="mb-2 font-bold">En la sala ({nombres.length})</h3>
+      <ul className="flex flex-wrap gap-2">
+        {nombres.map((n, i) => (
+          <li key={`${n}-${i}`} className="rounded-full bg-papel px-3 py-1 font-semibold">
+            {n}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function Aviso({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+  return (
+    <main className="min-h-dvh">
+      <PapelPicado />
+      <div className="mx-auto flex max-w-md flex-col items-center gap-4 px-5 py-10 text-center text-lg">
+        <h1 className="font-cartel text-4xl text-rojo">{titulo}</h1>
+        {children}
+        <Link to="/" className="min-h-12 rounded-xl bg-rojo px-6 py-3 font-bold text-white">
+          Volver al inicio
+        </Link>
+      </div>
+    </main>
+  )
+}

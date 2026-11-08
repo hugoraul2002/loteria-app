@@ -1,42 +1,121 @@
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useSesionAnonima } from '../hooks/useSesion'
+import { supabase } from '../lib/supabase'
+import { mensajeError } from '../lib/errores'
+import { guardarEntrada, limpiarCodigo, ultimoCodigo, ultimoNombre } from '../lib/preferencias'
+import PapelPicado from '../components/PapelPicado'
 
 export default function Inicio() {
-  const s = useSesionAnonima()
+  const sesion = useSesionAnonima()
+  const navegar = useNavigate()
+  const [params] = useSearchParams()
+  const codigoQR = limpiarCodigo(params.get('c') ?? '')
+
+  const [codigo, setCodigo] = useState(() => codigoQR || limpiarCodigo(ultimoCodigo() ?? ''))
+  const [nombre, setNombre] = useState(() => ultimoNombre() ?? '')
+  const [ocupado, setOcupado] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const anterior = { codigo: ultimoCodigo(), nombre: ultimoNombre() }
+  const puedeReconectar =
+    !codigoQR && !!anterior.codigo && !!anterior.nombre && anterior.codigo.length === 4
+
+  async function entrar(c: string, n: string) {
+    const cod = limpiarCodigo(c)
+    const nom = n.trim()
+    if (cod.length !== 4) return setError('El código tiene 4 letras.')
+    if (!nom) return setError('Escribe tu nombre.')
+    setOcupado(true)
+    setError(null)
+    const { error: err } = await supabase.rpc('unirse_sala', { p_codigo: cod, p_nombre: nom })
+    setOcupado(false)
+    if (err) return setError(mensajeError(err))
+    guardarEntrada(cod, nom)
+    navegar(`/sala/${cod}`)
+  }
+
+  const listo = sesion.estado === 'lista'
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-6 p-6 text-center">
-      <div className="w-full rounded-2xl border-8 border-rojo bg-white p-6 shadow-lg">
-        <p className="text-left font-cartel text-2xl text-rojo">1</p>
-        <h1 className="font-cartel text-5xl leading-tight text-tinta">Lotería Familiar</h1>
-        <p className="mt-2 text-lg">¡Corre y se va!</p>
+    <main className="min-h-dvh">
+      <PapelPicado />
+      <div className="mx-auto flex max-w-md flex-col gap-5 px-5 pt-6 pb-10">
+        <header className="text-center">
+          <h1 className="font-cartel text-5xl leading-tight text-rojo">Lotería Familiar</h1>
+          <p className="mt-1 text-lg">¡Corre y se va!</p>
+        </header>
+
+        {puedeReconectar && (
+          <button
+            onClick={() => entrar(anterior.codigo!, anterior.nombre!)}
+            disabled={!listo || ocupado}
+            className="min-h-16 rounded-2xl border-4 border-tinta bg-mostaza px-4 text-left text-lg font-bold shadow disabled:opacity-60"
+          >
+            ↩️ Volver a <span className="font-mono">{anterior.codigo}</span> como{' '}
+            <strong>{anterior.nombre}</strong>
+          </button>
+        )}
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            void entrar(codigo, nombre)
+          }}
+          className="flex flex-col gap-4 rounded-2xl border-4 border-tinta bg-white p-5 shadow"
+        >
+          <label className="flex flex-col gap-1">
+            <span className="text-lg font-bold">Código de la sala</span>
+            <input
+              value={codigo}
+              onChange={(e) => setCodigo(limpiarCodigo(e.target.value))}
+              autoCapitalize="characters"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              maxLength={4}
+              placeholder="TAMA"
+              required
+              className="min-h-16 rounded-xl border-2 border-tinta text-center font-mono text-4xl tracking-[0.4em] uppercase"
+            />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-lg font-bold">Tu nombre</span>
+            <input
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+              maxLength={30}
+              autoComplete="nickname"
+              placeholder="Tía Rosa"
+              required
+              autoFocus={!!codigoQR}
+              className="min-h-14 rounded-xl border-2 border-tinta px-3 text-2xl"
+            />
+          </label>
+          <button
+            type="submit"
+            disabled={!listo || ocupado}
+            className="min-h-16 rounded-2xl bg-rojo text-2xl font-extrabold text-white shadow-lg disabled:opacity-60"
+          >
+            {ocupado ? 'Entrando…' : listo ? '¡Entrar!' : 'Conectando…'}
+          </button>
+        </form>
+
+        {error && (
+          <p role="alert" className="rounded-xl bg-rojo/10 px-4 py-3 text-lg font-semibold text-rojo">
+            {error}
+          </p>
+        )}
+        {sesion.estado === 'error' && (
+          <p role="alert" className="rounded-xl bg-rojo/10 px-4 py-3 font-semibold text-rojo">
+            No pudimos conectarnos: {sesion.mensaje}
+          </p>
+        )}
+
+        <Link to="/admin" className="mt-4 self-center px-4 py-3 text-sm text-tinta/60 underline">
+          Soy el anfitrión
+        </Link>
       </div>
-
-      {s.estado === 'cargando' && <p className="text-xl font-semibold">Conectando…</p>}
-
-      {s.estado === 'lista' && (
-        <div className="rounded-xl bg-verde px-6 py-4 text-white">
-          <p className="text-2xl font-extrabold">✅ Conectado</p>
-          <p className="mt-1 text-sm opacity-90">
-            Sesión {s.sesion.user.is_anonymous ? 'anónima' : 'con correo'} ·{' '}
-            {s.sesion.user.id.slice(0, 8)}
-          </p>
-        </div>
-      )}
-
-      {s.estado === 'error' && (
-        <div className="rounded-xl bg-rojo px-6 py-4 text-white">
-          <p className="text-2xl font-extrabold">❌ Sin conexión</p>
-          <p className="mt-1 text-sm">{s.mensaje}</p>
-          <p className="mt-2 text-sm">
-            ¿Activaste “Allow anonymous sign-ins” en Supabase → Authentication?
-          </p>
-        </div>
-      )}
-
-      <Link to="/admin" className="mt-6 min-h-12 px-4 py-3 text-sm text-tinta/60 underline">
-        Soy el anfitrión
-      </Link>
     </main>
   )
 }

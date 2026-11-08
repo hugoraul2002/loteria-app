@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { mensajeError } from '../lib/errores'
 import { borrarCarpetaBaraja } from '../lib/imagenes'
-import { minimoCartas, type Baraja } from '../lib/database.types'
+import { minimoCartas, type Baraja, type Sala } from '../lib/database.types'
 import { EncabezadoAdmin } from '../components/AdminLayout'
 
 type BarajaConConteo = Baraja & { cartas: number }
@@ -18,6 +18,43 @@ export default function AdminBarajas({ sesion }: { sesion: Session }) {
   const [error, setError] = useState<string | null>(null)
   const [porBorrar, setPorBorrar] = useState<number | null>(null)
   const [avancePrueba, setAvancePrueba] = useState<string | null>(null)
+  const [salas, setSalas] = useState<Sala[]>([])
+
+  // Salas que sigo teniendo abiertas (para volver a su pantalla)
+  useEffect(() => {
+    let activo = true
+    supabase
+      .from('salas')
+      .select('*')
+      .eq('anfitrion_id', userId)
+      .eq('cerrada', false)
+      .order('created_at', { ascending: false })
+      .then(({ data }) => activo && data && setSalas(data))
+    return () => {
+      activo = false
+    }
+  }, [userId])
+
+  async function crearSala(b: BarajaConConteo) {
+    setOcupado(true)
+    setError(null)
+    // 4×4 si alcanzan las cartas; si no, 3×3. Se puede cambiar en el lobby.
+    const tamano = b.cartas >= minimoCartas(4) ? 4 : 3
+    const { data, error: err } = await supabase.rpc('crear_sala', {
+      p_baraja_id: b.id,
+      p_tamano: tamano,
+      p_modo: 'llena',
+    })
+    setOcupado(false)
+    if (err || !data) return setError(mensajeError(err))
+    navegar(`/anfitrion/${data.codigo}`)
+  }
+
+  async function cerrarSala(id: number) {
+    const { error: err } = await supabase.rpc('cerrar_sala', { p_sala_id: id })
+    if (err) return setError(mensajeError(err))
+    setSalas((ss) => ss.filter((s) => s.id !== id))
+  }
 
   async function crearPrueba() {
     setOcupado(true)
@@ -136,6 +173,29 @@ export default function AdminBarajas({ sesion }: { sesion: Session }) {
           </p>
         )}
 
+        {salas.length > 0 && (
+          <section className="flex flex-col gap-2 rounded-2xl border-4 border-verde bg-white p-4">
+            <h2 className="text-lg font-extrabold">Salas abiertas</h2>
+            {salas.map((s) => (
+              <div key={s.id} className="flex flex-wrap items-center gap-3">
+                <span className="font-mono text-2xl font-black tracking-widest text-rojo">{s.codigo}</span>
+                <span className="flex-1 text-tinta/70">
+                  {barajas?.find((b) => b.id === s.baraja_id)?.nombre ?? ''} · {s.estado} · ronda {s.ronda}
+                </span>
+                <Link
+                  to={`/anfitrion/${s.codigo}`}
+                  className="flex min-h-12 items-center rounded-xl bg-verde px-4 font-bold text-white"
+                >
+                  📺 Abrir pantalla
+                </Link>
+                <button onClick={() => cerrarSala(s.id)} className="min-h-12 px-2 font-semibold text-rojo underline">
+                  Cerrar
+                </button>
+              </div>
+            ))}
+          </section>
+        )}
+
         {barajas === null && !error && <p className="text-center text-lg">Cargando barajas…</p>}
         {barajas?.length === 0 && (
           <p className="text-center text-lg text-tinta/70">
@@ -162,6 +222,14 @@ export default function AdminBarajas({ sesion }: { sesion: Session }) {
               >
                 Editar cartas
               </Link>
+              <button
+                onClick={() => crearSala(b)}
+                disabled={ocupado || b.cartas < minimoCartas(3)}
+                title={b.cartas < minimoCartas(3) ? `Se necesitan al menos ${minimoCartas(3)} cartas` : undefined}
+                className="min-h-12 rounded-xl bg-verde px-4 font-bold text-white disabled:opacity-40"
+              >
+                🎲 Crear sala
+              </button>
               {porBorrar === b.id ? (
                 <span className="flex items-center gap-2">
                   <button
