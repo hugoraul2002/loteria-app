@@ -9,6 +9,7 @@ import Tabla from '../components/Tabla'
 import Carta from '../components/Carta'
 import BarraCarga from '../components/BarraCarga'
 import { urlPublica } from '../lib/supabase'
+import { forzarClasica } from '../lib/apariencia'
 
 // PLAN B para cuando falle el internet: tablas impresas en papel.
 // Generar tablas aquí está bien porque NO es estado del juego (no se guarda ni se valida nada).
@@ -46,6 +47,9 @@ export default function ImprimirTablas({ sesion }: { sesion: Session }) {
   const [tamano, setTamano] = useState(4)
   const [conCantor, setConCantor] = useState(true)
   const [tablas, setTablas] = useState<number[][]>([])
+
+  // Lo impreso va en papel blanco: esta página siempre se ve con la piel clásica.
+  useEffect(() => forzarClasica(), [])
 
   useEffect(() => {
     supabase

@@ -55,7 +55,7 @@ export default function ElegirTabla({ salaId, tamano, ronda, porId, onElegida, o
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-center font-cartel text-3xl text-rojo">Elige tu tabla</h2>
+      <h2 className="text-center font-cartel text-3xl text-rojo moderna:text-tinta">Elige tu tabla</h2>
 
       <div className="grid grid-cols-3 gap-2" role="tablist" aria-label="Opciones de tabla">
         {[0, 1, 2].map((i) => (
@@ -64,8 +64,10 @@ export default function ElegirTabla({ salaId, tamano, ronda, porId, onElegida, o
             role="tab"
             aria-selected={indice === i}
             onClick={() => setIndice(i)}
-            className={`min-h-14 rounded-xl border-4 text-lg font-extrabold ${
-              indice === i ? 'border-tinta bg-rojo text-white' : 'border-tinta/30 bg-white'
+            className={`min-h-14 rounded-xl border-4 text-lg font-extrabold moderna:rounded-2xl ${
+              indice === i
+                ? 'border-tinta bg-rojo text-white moderna:boton-vivo moderna:border-0'
+                : 'border-tinta/30 bg-white moderna:glass-boton'
             }`}
           >
             Tabla {i + 1}
@@ -74,10 +76,10 @@ export default function ElegirTabla({ salaId, tamano, ronda, porId, onElegida, o
       </div>
 
       {opciones?.[indice] ? (
-        <Tabla tabla={opciones[indice]} porId={porId} />
+        <Tabla key={indice} tabla={opciones[indice]} porId={porId} className="moderna:anim-entrada" />
       ) : (
         !error && (
-          <div className="flex aspect-square items-center justify-center rounded-xl border-4 border-dashed border-tinta/30 text-lg font-semibold">
+          <div className="flex aspect-square items-center justify-center rounded-xl border-4 border-dashed border-tinta/30 text-lg font-semibold moderna:animate-pulse moderna:rounded-[1.75rem] moderna:border-2 moderna:border-tinta/20 moderna:bg-white/30 dark:bg-white/5">
             Revolviendo cartas…
           </div>
         )
@@ -92,7 +94,7 @@ export default function ElegirTabla({ salaId, tamano, ronda, porId, onElegida, o
       <button
         onClick={elegir}
         disabled={ocupado || !opciones}
-        className="min-h-16 rounded-2xl bg-verde text-2xl font-extrabold text-white shadow-lg disabled:opacity-50"
+        className="min-h-16 rounded-2xl bg-verde text-2xl font-extrabold text-white shadow-lg disabled:opacity-50 moderna:boton-vivo"
       >
         {ocupado ? 'Guardando…' : '¡Me quedo con esta!'}
       </button>
@@ -100,7 +102,7 @@ export default function ElegirTabla({ salaId, tamano, ronda, porId, onElegida, o
         <button
           onClick={generar}
           disabled={ocupado}
-          className="min-h-12 flex-1 rounded-xl border-2 border-tinta bg-white font-bold"
+          className="min-h-12 flex-1 rounded-xl border-2 border-tinta bg-white font-bold moderna:glass-boton moderna:rounded-2xl"
         >
           🔀 Otras 3 tablas
         </button>

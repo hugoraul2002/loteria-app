@@ -131,7 +131,7 @@ export default function AdminBarajas({ sesion }: { sesion: Session }) {
       <main className="mx-auto flex max-w-3xl flex-col gap-6 px-4 pt-4">
         <form
           onSubmit={crear}
-          className="flex flex-col gap-3 rounded-2xl border-4 border-tinta bg-white p-4 sm:flex-row sm:items-end"
+          className="flex flex-col gap-3 rounded-2xl border-4 border-tinta bg-white p-4 sm:flex-row sm:items-end moderna:glass moderna:anim-entrada moderna:rounded-3xl"
         >
           <label className="flex flex-1 flex-col gap-1">
             <span className="font-bold">Nueva baraja</span>
@@ -140,24 +140,24 @@ export default function AdminBarajas({ sesion }: { sesion: Session }) {
               onChange={(e) => setNombreNueva(e.target.value)}
               maxLength={60}
               placeholder="Familia López 2026"
-              className="min-h-12 rounded-xl border-2 border-tinta px-3 text-lg"
+              className="min-h-12 rounded-xl border-2 border-tinta px-3 text-lg moderna:campo"
             />
           </label>
           <button
             type="submit"
             disabled={ocupado || !nombreNueva.trim()}
-            className="min-h-12 rounded-xl bg-rojo px-5 text-lg font-extrabold text-white shadow disabled:opacity-50"
+            className="min-h-12 rounded-xl bg-rojo px-5 text-lg font-extrabold text-white shadow disabled:opacity-50 moderna:boton-vivo"
           >
             + Crear
           </button>
         </form>
 
         {import.meta.env.DEV && (
-          <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-dashed border-anil bg-anil/5 p-3">
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-dashed border-anil bg-anil/5 p-3 moderna:rounded-3xl moderna:border-anil/40">
             <button
               onClick={crearPrueba}
               disabled={ocupado}
-              className="min-h-12 rounded-xl bg-anil px-4 font-bold text-white disabled:opacity-50"
+              className="min-h-12 rounded-xl bg-anil px-4 font-bold text-white disabled:opacity-50 moderna:boton-vivo"
             >
               🧪 Crear baraja de prueba (30 cartas)
             </button>
@@ -174,17 +174,17 @@ export default function AdminBarajas({ sesion }: { sesion: Session }) {
         )}
 
         {salas.length > 0 && (
-          <section className="flex flex-col gap-2 rounded-2xl border-4 border-verde bg-white p-4">
+          <section className="flex flex-col gap-2 rounded-2xl border-4 border-verde bg-white p-4 moderna:glass moderna:anim-entrada moderna:rounded-3xl moderna:outline-2 moderna:outline-verde/50">
             <h2 className="text-lg font-extrabold">Salas abiertas</h2>
             {salas.map((s) => (
               <div key={s.id} className="flex flex-wrap items-center gap-3">
-                <span className="font-mono text-2xl font-black tracking-widest text-rojo">{s.codigo}</span>
+                <span className="font-mono text-2xl font-black tracking-widest text-rojo moderna:font-sans moderna:font-extrabold">{s.codigo}</span>
                 <span className="flex-1 text-tinta/70">
                   {barajas?.find((b) => b.id === s.baraja_id)?.nombre ?? ''} · {s.estado} · ronda {s.ronda}
                 </span>
                 <Link
                   to={`/anfitrion/${s.codigo}`}
-                  className="flex min-h-12 items-center rounded-xl bg-verde px-4 font-bold text-white"
+                  className="flex min-h-12 items-center rounded-xl bg-verde px-4 font-bold text-white moderna:boton-vivo"
                 >
                   📺 Abrir pantalla
                 </Link>
@@ -207,7 +207,7 @@ export default function AdminBarajas({ sesion }: { sesion: Session }) {
           {barajas?.map((b) => (
             <li
               key={b.id}
-              className="flex flex-wrap items-center gap-3 rounded-2xl border-4 border-tinta bg-white p-4"
+              className="flex flex-wrap items-center gap-3 rounded-2xl border-4 border-tinta bg-white p-4 moderna:glass moderna:anim-entrada moderna:rounded-3xl"
             >
               <Link to={`/admin/baraja/${b.id}`} className="min-w-0 flex-1">
                 <p className="truncate font-cartel text-2xl">{b.nombre}</p>
@@ -218,7 +218,7 @@ export default function AdminBarajas({ sesion }: { sesion: Session }) {
               </Link>
               <Link
                 to={`/admin/baraja/${b.id}`}
-                className="flex min-h-12 items-center rounded-xl bg-anil px-4 font-bold text-white"
+                className="flex min-h-12 items-center rounded-xl bg-anil px-4 font-bold text-white moderna:boton-vivo"
               >
                 Editar cartas
               </Link>
@@ -226,7 +226,7 @@ export default function AdminBarajas({ sesion }: { sesion: Session }) {
                 onClick={() => crearSala(b)}
                 disabled={ocupado || b.cartas < minimoCartas(3)}
                 title={b.cartas < minimoCartas(3) ? `Se necesitan al menos ${minimoCartas(3)} cartas` : undefined}
-                className="min-h-12 rounded-xl bg-verde px-4 font-bold text-white disabled:opacity-40"
+                className="min-h-12 rounded-xl bg-verde px-4 font-bold text-white disabled:opacity-40 moderna:boton-vivo"
               >
                 🎲 Crear sala
               </button>
@@ -235,7 +235,7 @@ export default function AdminBarajas({ sesion }: { sesion: Session }) {
                   <button
                     onClick={() => borrar(b.id)}
                     disabled={ocupado}
-                    className="min-h-12 rounded-xl bg-rojo px-3 font-bold text-white"
+                    className="min-h-12 rounded-xl bg-rojo px-3 font-bold text-white moderna:boton-vivo"
                   >
                     Sí, borrar todo
                   </button>

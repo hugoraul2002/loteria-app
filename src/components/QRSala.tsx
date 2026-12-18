@@ -7,7 +7,7 @@ export default function QRSala({ codigo, className = '' }: { codigo: string; cla
   const { esLocalSinRed } = origenParaTelefonos()
   return (
     <div className={`flex flex-col items-center gap-2 ${className}`}>
-      <div className="rounded-2xl border-4 border-tinta bg-white p-3">
+      <div className="rounded-2xl border-4 border-tinta bg-white p-3 moderna:rounded-3xl moderna:border moderna:border-white moderna:p-4 moderna:shadow-[0_12px_30px_-10px_rgb(15_23_42/0.35)]">
         <QRCodeSVG
           value={url}
           size={512}

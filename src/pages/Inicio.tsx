@@ -42,15 +42,15 @@ export default function Inicio() {
       <PapelPicado />
       <div className="mx-auto flex max-w-md flex-col gap-5 px-5 pt-6 pb-10">
         <header className="text-center">
-          <h1 className="font-cartel text-5xl leading-tight text-rojo">Lotería Familiar</h1>
-          <p className="mt-1 text-lg">¡Corre y se va!</p>
+          <h1 className="font-cartel text-5xl leading-tight text-rojo moderna:texto-degradado moderna:pb-1">Lotería Familiar</h1>
+          <p className="mt-1 text-lg moderna:font-semibold moderna:text-tinta/70">¡Corre y se va!</p>
         </header>
 
         {puedeReconectar && (
           <button
             onClick={() => entrar(anterior.codigo!, anterior.nombre!)}
             disabled={!listo || ocupado}
-            className="min-h-16 rounded-2xl border-4 border-tinta bg-mostaza px-4 text-left text-lg font-bold shadow disabled:opacity-60"
+            className="min-h-16 rounded-2xl border-4 border-tinta bg-mostaza px-4 text-left text-lg font-bold shadow disabled:opacity-60 moderna:glass-boton moderna:anim-entrada moderna:rounded-3xl"
           >
             ↩️ Volver a <span className="font-mono">{anterior.codigo}</span> como{' '}
             <strong>{anterior.nombre}</strong>
@@ -62,7 +62,7 @@ export default function Inicio() {
             e.preventDefault()
             void entrar(codigo, nombre)
           }}
-          className="flex flex-col gap-4 rounded-2xl border-4 border-tinta bg-white p-5 shadow"
+          className="flex flex-col gap-4 rounded-2xl border-4 border-tinta bg-white p-5 shadow moderna:glass moderna:anim-entrada moderna:rounded-3xl"
         >
           <label className="flex flex-col gap-1">
             <span className="text-lg font-bold">Código de la sala</span>
@@ -76,7 +76,7 @@ export default function Inicio() {
               maxLength={4}
               placeholder="TAMA"
               required
-              className="min-h-16 rounded-xl border-2 border-tinta text-center font-mono text-4xl tracking-[0.4em] uppercase"
+              className="min-h-16 rounded-xl border-2 border-tinta text-center font-mono text-4xl tracking-[0.4em] uppercase moderna:campo moderna:rounded-2xl"
             />
           </label>
           <label className="flex flex-col gap-1">
@@ -89,13 +89,13 @@ export default function Inicio() {
               placeholder="Tía Rosa"
               required
               autoFocus={!!codigoQR}
-              className="min-h-14 rounded-xl border-2 border-tinta px-3 text-2xl"
+              className="min-h-14 rounded-xl border-2 border-tinta px-3 text-2xl moderna:campo moderna:rounded-2xl"
             />
           </label>
           <button
             type="submit"
             disabled={!listo || ocupado}
-            className="min-h-16 rounded-2xl bg-rojo text-2xl font-extrabold text-white shadow-lg disabled:opacity-60"
+            className="min-h-16 rounded-2xl bg-rojo text-2xl font-extrabold text-white shadow-lg disabled:opacity-60 moderna:boton-vivo"
           >
             {ocupado ? 'Entrando…' : listo ? '¡Entrar!' : 'Conectando…'}
           </button>

@@ -119,7 +119,7 @@ export default function AdminBaraja({ sesion }: { sesion: Session }) {
             disabled={guardandoNombre}
             aria-label="Nombre de la baraja"
             title="Toca para cambiar el nombre"
-            className="min-h-12 w-full rounded-xl border-2 border-transparent bg-transparent px-2 text-xl font-extrabold hover:border-tinta/30 focus:border-tinta focus:bg-white"
+            className="min-h-12 w-full rounded-xl border-2 border-transparent bg-transparent px-2 text-xl font-extrabold hover:border-tinta/30 focus:border-tinta focus:bg-white moderna:border moderna:hover:border-tinta/15 moderna:focus:border-anil dark:focus:bg-white/10"
           />
         }
       />
@@ -129,7 +129,7 @@ export default function AdminBaraja({ sesion }: { sesion: Session }) {
         {total >= minimoCartas(3) && (
           <Link
             to={`/admin/baraja/${baraja.id}/imprimir`}
-            className="flex min-h-12 items-center justify-center gap-2 self-start rounded-xl border-4 border-tinta bg-white px-4 font-bold shadow"
+            className="flex min-h-12 items-center justify-center gap-2 self-start rounded-xl border-4 border-tinta bg-white px-4 font-bold shadow moderna:glass-boton moderna:rounded-2xl"
           >
             🖨️ Imprimir tablas (plan B sin internet)
           </Link>
@@ -145,7 +145,7 @@ export default function AdminBaraja({ sesion }: { sesion: Session }) {
           <li>
             <button
               onClick={() => setEditando('nueva')}
-              className="flex aspect-[3/4] w-full flex-col items-center justify-center gap-1 rounded-xl border-4 border-dashed border-tinta/40 bg-white/50 font-bold text-tinta/70 hover:border-rojo hover:text-rojo"
+              className="flex aspect-[3/4] w-full flex-col items-center justify-center gap-1 rounded-xl border-4 border-dashed border-tinta/40 bg-white/50 font-bold text-tinta/70 hover:border-rojo hover:text-rojo moderna:rounded-[1.4rem] moderna:border-2 moderna:border-tinta/20 moderna:bg-white/35 moderna:transition-colors dark:bg-white/5 moderna:hover:border-anil moderna:hover:text-anil"
             >
               <span className="text-5xl leading-none">+</span>
               <span>Agregar</span>
@@ -155,13 +155,13 @@ export default function AdminBaraja({ sesion }: { sesion: Session }) {
             <li key={p.id}>
               <button
                 onClick={() => setEditando(p)}
-                className="relative block w-full text-left transition-transform hover:-translate-y-1"
+                className="relative block w-full text-left transition-transform hover:-translate-y-1 moderna:duration-200 moderna:ease-out"
                 aria-label={`Editar ${p.nombre}`}
               >
                 <Carta numero={p.numero} nombre={p.nombre} imagenUrl={urlPublica(p.imagen_path)} />
                 {!p.verso && (
                   <span
-                    className="absolute top-1 right-1 rounded-full bg-mostaza px-2 text-xs font-bold"
+                    className="absolute top-1 right-1 rounded-full bg-mostaza px-2 text-xs font-bold moderna:top-2 moderna:right-2 moderna:text-[#1c1300] moderna:shadow-sm"
                     title="Sin verso"
                   >
                     sin verso
@@ -169,7 +169,7 @@ export default function AdminBaraja({ sesion }: { sesion: Session }) {
                 )}
                 {p.audio_path && (
                   <span
-                    className="absolute right-1 bottom-[22%] rounded-full bg-verde px-2 py-0.5 text-sm text-white shadow"
+                    className="absolute right-1 bottom-[22%] rounded-full bg-verde px-2 py-0.5 text-sm text-white shadow moderna:right-2"
                     title="Tiene audio grabado"
                   >
                     🔊
@@ -184,7 +184,7 @@ export default function AdminBaraja({ sesion }: { sesion: Session }) {
       {/* Botón flotante para agregar en el teléfono */}
       <button
         onClick={() => setEditando('nueva')}
-        className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 min-h-14 rounded-full bg-rojo px-6 text-lg font-extrabold text-white shadow-xl sm:hidden"
+        className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 min-h-14 rounded-full bg-rojo px-6 text-lg font-extrabold text-white shadow-xl sm:hidden moderna:boton-vivo"
       >
         + Agregar carta
       </button>
@@ -206,7 +206,7 @@ export default function AdminBaraja({ sesion }: { sesion: Session }) {
 
 function Contador({ total, sinFoto, sinVerso }: { total: number; sinFoto: number; sinVerso: number }) {
   return (
-    <section className="flex flex-col gap-2 rounded-2xl border-4 border-tinta bg-white p-4">
+    <section className="flex flex-col gap-2 rounded-2xl border-4 border-tinta bg-white p-4 moderna:glass moderna:anim-entrada moderna:rounded-3xl">
       <p className="text-2xl font-extrabold">
         {total} {total === 1 ? 'carta' : 'cartas'}
         {total > 0 && (sinFoto > 0 || sinVerso > 0) && (

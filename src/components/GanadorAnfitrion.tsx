@@ -54,7 +54,7 @@ export default function GanadorAnfitrion({ sala, jugadores, cartas, personajes, 
       <section className="flex flex-col items-center gap-[2vh] text-center">
         {ganador ? (
           <>
-            <p className="anim-grito font-cartel text-[clamp(3rem,8vw,8rem)] leading-none text-rojo drop-shadow-[0_5px_0_#2a1a12]">
+            <p className="anim-grito font-cartel text-[clamp(3rem,8vw,8rem)] leading-none text-rojo drop-shadow-[0_5px_0_#2a1a12] moderna:texto-degradado moderna:pb-[0.08em] moderna:drop-shadow-none">
               ¡LOTERÍA!
             </p>
             <p className="text-[clamp(1.8rem,4vw,4rem)] font-extrabold">
@@ -69,20 +69,20 @@ export default function GanadorAnfitrion({ sala, jugadores, cartas, personajes, 
                 sala={sala}
                 cartas={cartas}
                 porId={porId}
-                className="w-[min(90vw,48vw,calc((100dvh-20rem)*0.75))] min-w-[16rem]"
+                className="w-[min(90vw,48vw,calc((100dvh-20rem)*0.75))] min-w-[16rem] moderna:anim-entrada"
               />
             )}
           </>
         ) : (
           <>
-            <p className="font-cartel text-[clamp(2.5rem,6vw,6rem)] leading-none text-rojo">Se acabaron las cartas</p>
+            <p className="font-cartel text-[clamp(2.5rem,6vw,6rem)] leading-none text-rojo moderna:text-tinta">Se acabaron las cartas</p>
             <p className="text-[clamp(1.4rem,3vw,3rem)] font-bold">Esta vez nadie gritó lotería 🤷</p>
           </>
         )}
       </section>
 
-      <section className="flex flex-col gap-4 self-start rounded-3xl border-4 border-tinta bg-white p-5">
-        <h2 className="font-cartel text-3xl text-rojo">Otra ronda</h2>
+      <section className="flex flex-col gap-4 self-start rounded-3xl border-4 border-tinta bg-white p-5 moderna:glass moderna:anim-entrada moderna:rounded-[2rem]">
+        <h2 className="font-cartel text-3xl text-rojo moderna:text-tinta">Otra ronda</h2>
         <ConfigRonda
           tamano={tamano}
           modo={modo}
@@ -101,17 +101,21 @@ export default function GanadorAnfitrion({ sala, jugadores, cartas, personajes, 
         <button
           onClick={nuevaRonda}
           disabled={ocupado}
-          className="min-h-16 rounded-2xl bg-verde text-3xl font-extrabold text-white shadow-lg disabled:opacity-50"
+          className="min-h-16 rounded-2xl bg-verde text-3xl font-extrabold text-white shadow-lg disabled:opacity-50 moderna:boton-vivo"
         >
           🔄 Nueva ronda
         </button>
         <p className="text-tinta/70">Todos vuelven a elegir tabla. Los jugadores siguen en la sala.</p>
 
-        <div className="border-t-2 border-tinta/10 pt-3 text-right">
+        <div className="border-t-2 border-tinta/10 pt-3 text-right moderna:border-t moderna:linea-vidrio">
           {confirmarCierre ? (
             <span className="inline-flex items-center gap-2">
               <span className="font-semibold">¿Terminar la reunión y cerrar la sala?</span>
-              <button onClick={cerrar} disabled={ocupado} className="min-h-12 rounded-xl bg-rojo px-4 font-bold text-white">
+              <button
+                onClick={cerrar}
+                disabled={ocupado}
+                className="min-h-12 rounded-xl bg-rojo px-4 font-bold text-white moderna:boton-vivo"
+              >
                 Sí, cerrar
               </button>
               <button onClick={() => setConfirmarCierre(false)} className="min-h-12 px-2 underline">

@@ -84,7 +84,7 @@ function Anfitrion({ sesion }: { sesion: Session }) {
     return (
       <main className="flex min-h-dvh flex-col items-center justify-center gap-4 p-6 text-center text-xl">
         <p className="font-semibold text-rojo">{error}</p>
-        <Link to="/admin" className="min-h-12 rounded-xl bg-rojo px-6 py-3 font-bold text-white">
+        <Link to="/admin" className="min-h-12 rounded-xl bg-rojo px-6 py-3 font-bold text-white moderna:boton-vivo">
           Ir a mis barajas
         </Link>
       </main>
@@ -103,7 +103,7 @@ function Anfitrion({ sesion }: { sesion: Session }) {
   return (
     <main className="min-h-dvh">
       {!vivo.conectadoEstable && (
-        <div className="fixed inset-x-0 top-0 z-50 bg-rojo py-2 text-center text-lg font-bold text-white">
+        <div className="fixed inset-x-0 top-0 z-50 bg-rojo py-2 text-center text-lg font-bold text-white moderna:velo moderna:bg-rojo/85">
           Reconectando…
         </div>
       )}
@@ -197,9 +197,9 @@ function Lobby({
   return (
     <div className="grid gap-6 p-[2vw] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       {/* Código y QR */}
-      <section className="flex flex-col items-center gap-[2vh] rounded-3xl border-4 border-tinta bg-white p-[2vw] text-center">
+      <section className="flex flex-col items-center gap-[2vh] rounded-3xl border-4 border-tinta bg-white p-[2vw] text-center moderna:glass moderna:anim-entrada moderna:rounded-[2.5rem]">
         <p className="text-[clamp(1.2rem,2.2vw,2rem)] font-bold">Entra desde tu teléfono con el código</p>
-        <p className="font-mono text-[clamp(4rem,11vw,10rem)] leading-none font-black tracking-[0.15em] text-rojo">
+        <p className="font-mono text-[clamp(4rem,11vw,10rem)] leading-none font-black tracking-[0.15em] text-rojo moderna:texto-degradado moderna:font-sans moderna:font-extrabold">
           {sala.codigo}
         </p>
         <QRSala codigo={sala.codigo} />
@@ -207,9 +207,9 @@ function Lobby({
 
       {/* Jugadores y configuración */}
       <section className="flex flex-col gap-5">
-        <div className="rounded-3xl border-4 border-tinta bg-white p-5">
+        <div className="rounded-3xl border-4 border-tinta bg-white p-5 moderna:glass moderna:anim-entrada moderna:rounded-[2rem]">
           <h2 className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-            <span className="font-cartel text-[clamp(1.6rem,2.6vw,2.6rem)] text-rojo">Jugadores</span>
+            <span className="font-cartel text-[clamp(1.6rem,2.6vw,2.6rem)] text-rojo moderna:text-tinta">Jugadores</span>
             <span className="text-xl font-bold">
               {jugadores.length} en la sala · {listos} con tabla
             </span>
@@ -224,10 +224,10 @@ function Lobby({
                 return (
                   <li
                     key={j.id}
-                    className="flex items-center gap-3 rounded-xl bg-papel px-3 py-2 text-[clamp(1rem,1.6vw,1.5rem)]"
+                    className="flex items-center gap-3 rounded-xl bg-papel px-3 py-2 text-[clamp(1rem,1.6vw,1.5rem)] moderna:glass-suave moderna:anim-entrada moderna:rounded-2xl"
                   >
                     <span
-                      className={`h-4 w-4 shrink-0 rounded-full ${conectado ? 'bg-verde' : 'bg-tinta/25'}`}
+                      className={`h-4 w-4 shrink-0 rounded-full ${conectado ? 'bg-verde moderna:shadow-[0_0_0_4px_rgb(16_185_129/0.2)]' : 'bg-tinta/25'}`}
                       title={conectado ? 'Conectado' : 'Desconectado'}
                     />
                     <span className="min-w-0 flex-1 truncate font-bold">{j.nombre}</span>
@@ -241,7 +241,7 @@ function Lobby({
           )}
         </div>
 
-        <div className="flex flex-col gap-4 rounded-3xl border-4 border-tinta bg-white p-5">
+        <div className="flex flex-col gap-4 rounded-3xl border-4 border-tinta bg-white p-5 moderna:glass moderna:anim-entrada moderna:rounded-[2rem]">
           <ConfigRonda
             tamano={n}
             modo={sala.modo_victoria}
@@ -264,11 +264,11 @@ function Lobby({
             </p>
           )}
 
-          <div className="flex flex-wrap items-center gap-3 border-t-2 border-tinta/10 pt-4">
+          <div className="flex flex-wrap items-center gap-3 border-t-2 border-tinta/10 pt-4 moderna:border-t moderna:linea-vidrio">
             <button
               onClick={comenzar}
               disabled={ocupado || listos === 0}
-              className="min-h-16 flex-1 rounded-2xl bg-rojo px-6 text-3xl font-extrabold text-white shadow-lg disabled:opacity-40"
+              className="min-h-16 flex-1 rounded-2xl bg-rojo px-6 text-3xl font-extrabold text-white shadow-lg disabled:opacity-40 moderna:boton-vivo"
             >
               ¡Comenzar!
             </button>
@@ -287,7 +287,7 @@ function Lobby({
                 <button
                   onClick={cerrar}
                   disabled={ocupado}
-                  className="min-h-12 rounded-xl bg-rojo px-4 font-bold text-white"
+                  className="min-h-12 rounded-xl bg-rojo px-4 font-bold text-white moderna:boton-vivo"
                 >
                   Sí, cerrar
                 </button>
@@ -319,7 +319,7 @@ function AvisosReclamos({ salaId, ronda, jugadores }: { salaId: number; ronda: n
       {avisos.map((a) => (
         <p
           key={a.id}
-          className="anim-aviso rounded-2xl border-4 border-tinta bg-mostaza px-5 py-3 text-[clamp(1.1rem,1.8vw,1.8rem)] font-bold shadow-xl"
+          className="anim-aviso rounded-2xl border-4 border-tinta bg-mostaza px-5 py-3 text-[clamp(1.1rem,1.8vw,1.8rem)] font-bold shadow-xl moderna:glass-fuerte moderna:rounded-3xl moderna:outline-2 moderna:outline-mostaza/70"
         >
           📢 {a.nombre} gritó lotería… <span className="text-rojo">¡pero no!</span> 🙈
         </p>

@@ -102,7 +102,7 @@ export default function Recortador({ img, onCambio }: Props) {
     <div className="flex w-full flex-col items-center gap-3">
       <div
         ref={cajaRef}
-        className="relative aspect-square w-full max-w-[320px] cursor-grab touch-none overflow-hidden rounded-lg border-4 border-tinta bg-tinta select-none active:cursor-grabbing"
+        className="relative aspect-square w-full max-w-[320px] cursor-grab touch-none overflow-hidden rounded-lg border-4 border-tinta bg-tinta select-none active:cursor-grabbing moderna:rounded-3xl moderna:border moderna:border-white/70 moderna:bg-black moderna:shadow-[0_12px_30px_-12px_rgb(15_23_42/0.5)]"
         onPointerDown={alBajar}
         onPointerMove={alMover}
         onPointerUp={alSoltar}

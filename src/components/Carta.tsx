@@ -30,16 +30,17 @@ type Props = {
 
 /**
  * Carta estilo lotería mexicana: marco, número arriba a la izquierda, foto y nombre en tipografía de cartel.
+ * En la piel moderna: tarjeta de vidrio redondeada, foto con esquinas suaves y el número en una pastilla.
  * Se escala sola con el ancho de su contenedor (unidades cqw).
  */
 export default function Carta({ numero, nombre, imagenUrl, className = '', children }: Props) {
   return (
     <div className={`@container ${className}`}>
       <div
-        className="relative flex aspect-[3/4] flex-col overflow-hidden rounded-[4cqw] border-[2.5cqw] border-tinta bg-white shadow-[0_2px_6px_rgba(0,0,0,.25)]"
+        className="relative flex aspect-[3/4] flex-col overflow-hidden rounded-[4cqw] border-[2.5cqw] border-tinta bg-white shadow-[0_2px_6px_rgba(0,0,0,.25)] moderna:carta-vidrio moderna:rounded-[9cqw]"
         style={{ padding: '3cqw' }}
       >
-        <div className="relative flex-1 overflow-hidden rounded-[2cqw] border-[1cqw] border-tinta">
+        <div className="relative flex-1 overflow-hidden rounded-[2cqw] border-[1cqw] border-tinta moderna:rounded-[6.5cqw] moderna:border-0">
           {imagenUrl ? (
             <img
               src={imagenUrl}
@@ -57,7 +58,7 @@ export default function Carta({ numero, nombre, imagenUrl, className = '', child
             </div>
           )}
           <span
-            className="absolute top-0 left-0 rounded-br-[3cqw] bg-white/90 font-carta leading-none text-tinta"
+            className="absolute top-0 left-0 rounded-br-[3cqw] bg-white/90 font-carta leading-none text-tinta moderna:tabular-nums moderna:top-[4cqw] moderna:left-[4cqw] moderna:rounded-full moderna:bg-black/55 moderna:text-white moderna:shadow-[0_2px_6px_rgb(0_0_0/0.25)] moderna:p-[1.8cqw_3.8cqw]! moderna:text-[10.5cqw]!"
             style={{ fontSize: '13cqw', padding: '1.5cqw 3cqw 2cqw 2cqw' }}
           >
             {numero}
@@ -65,7 +66,7 @@ export default function Carta({ numero, nombre, imagenUrl, className = '', child
           {children}
         </div>
         <p
-          className="line-clamp-2 text-center font-carta leading-[1.05] break-words text-tinta"
+          className="line-clamp-2 text-center font-carta leading-[1.05] break-words text-tinta moderna:leading-[1.1]"
           style={{ fontSize: nombre.length > 14 ? '8cqw' : '10cqw', paddingTop: '2.5cqw' }}
           title={nombre}
         >

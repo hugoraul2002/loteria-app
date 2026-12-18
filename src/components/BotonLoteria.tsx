@@ -43,8 +43,8 @@ export default function BotonLoteria({ salaId }: { salaId: number }) {
   return (
     <>
       {gritando && (
-        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-rojo/85">
-          <p className="anim-grito font-cartel text-[18vw] leading-none text-white drop-shadow-[0_6px_0_#2a1a12]">
+        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-rojo/85 moderna:velo moderna:bg-rojo/55">
+          <p className="anim-grito font-cartel text-[18vw] leading-none text-white drop-shadow-[0_6px_0_#2a1a12] moderna:text-[16vw] moderna:drop-shadow-[0_10px_30px_rgb(0_0_0/0.35)]">
             ¡LOTERÍA!
           </p>
         </div>
@@ -53,19 +53,21 @@ export default function BotonLoteria({ salaId }: { salaId: number }) {
       {resultado && (
         <div
           role="alert"
-          className={`anim-carta fixed inset-x-4 bottom-32 z-50 mx-auto max-w-md rounded-2xl border-4 border-tinta px-5 py-4 text-center text-2xl font-extrabold shadow-2xl ${
-            resultado.bueno ? 'bg-verde text-white' : 'bg-mostaza text-tinta'
+          className={`anim-carta fixed inset-x-4 bottom-32 z-50 mx-auto max-w-md rounded-2xl border-4 border-tinta px-5 py-4 text-center text-2xl font-extrabold shadow-2xl moderna:rounded-3xl ${
+            resultado.bueno
+              ? 'bg-verde text-white moderna:boton-vivo moderna:border-0'
+              : 'bg-mostaza text-tinta moderna:glass-fuerte moderna:outline-2 moderna:outline-mostaza/70'
           }`}
         >
           {resultado.texto}
         </div>
       )}
 
-      <div className="fixed inset-x-0 bottom-0 z-40 bg-gradient-to-t from-papel via-papel/95 to-transparent px-4 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="fixed inset-x-0 bottom-0 z-40 bg-gradient-to-t from-papel via-papel/95 to-transparent px-4 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))] moderna:barra-inferior">
         <button
           onClick={gritar}
           disabled={gritando}
-          className="mx-auto block min-h-20 w-full max-w-lg rounded-3xl border-4 border-tinta bg-rojo font-cartel text-5xl text-white shadow-[0_6px_0_#2a1a12] transition-transform active:translate-y-1 active:shadow-[0_2px_0_#2a1a12] disabled:opacity-80"
+          className="boton-loteria mx-auto block min-h-20 w-full max-w-lg rounded-3xl border-4 border-tinta bg-rojo font-cartel text-5xl text-white shadow-[0_6px_0_#2a1a12] transition-transform active:translate-y-1 active:shadow-[0_2px_0_#2a1a12] disabled:opacity-80"
         >
           ¡LOTERÍA!
         </button>

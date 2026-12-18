@@ -33,7 +33,7 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, Es
         </p>
         <button
           onClick={() => window.location.reload()}
-          className="min-h-16 rounded-2xl bg-rojo px-8 text-2xl font-extrabold text-white shadow-lg"
+          className="min-h-16 rounded-2xl bg-rojo px-8 text-2xl font-extrabold text-white shadow-lg moderna:boton-vivo"
         >
           🔄 Recargar
         </button>

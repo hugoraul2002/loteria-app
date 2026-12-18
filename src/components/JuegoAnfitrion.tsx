@@ -112,7 +112,7 @@ export default function JuegoAnfitrion({ sala, cartas, jugadores, enLinea, perso
       {!cantor.desbloqueado && !cantor.silencio && (
         <button
           onClick={cantor.desbloquear}
-          className="anim-carta rounded-2xl border-4 border-tinta bg-mostaza px-4 py-3 text-xl font-extrabold shadow"
+          className="anim-carta rounded-2xl border-4 border-tinta bg-mostaza px-4 py-3 text-xl font-extrabold shadow moderna:glass-boton moderna:rounded-3xl moderna:outline-2 moderna:outline-mostaza/70"
         >
           🔇 El navegador bloqueó el sonido. Toca aquí para activarlo 🔊
         </button>
@@ -129,8 +129,8 @@ export default function JuegoAnfitrion({ sala, cartas, jugadores, enLinea, perso
               className="anim-carta w-[min(80vw,34vw,calc((100dvh-15rem)*0.75))] min-w-[14rem]"
             />
           ) : (
-            <div className="flex aspect-[3/4] w-[min(80vw,34vw,calc((100dvh-15rem)*0.75))] min-w-[14rem] flex-col items-center justify-center gap-4 rounded-3xl border-8 border-dashed border-tinta/30 p-6 text-center">
-              <p className="font-cartel text-[clamp(2rem,4vw,4rem)] text-rojo">¡Corre y se va!</p>
+            <div className="flex aspect-[3/4] w-[min(80vw,34vw,calc((100dvh-15rem)*0.75))] min-w-[14rem] flex-col items-center justify-center gap-4 rounded-3xl border-8 border-dashed border-tinta/30 p-6 text-center moderna:glass moderna:anim-entrada moderna:rounded-[2.5rem]">
+              <p className="font-cartel text-[clamp(2rem,4vw,4rem)] text-rojo moderna:texto-degradado moderna:pb-1">¡Corre y se va!</p>
               <p className="text-[clamp(1rem,1.6vw,1.5rem)]">
                 Presiona <strong>Siguiente carta</strong> (o la barra espaciadora) para sacar la primera.
               </p>
@@ -152,11 +152,11 @@ export default function JuegoAnfitrion({ sala, cartas, jugadores, enLinea, perso
 
           {actual && (
             <div key={ultima!.id} className="anim-carta">
-              <p className="font-cartel text-[clamp(2.5rem,6vw,6.5rem)] leading-none text-rojo">
+              <p className="font-cartel text-[clamp(2.5rem,6vw,6.5rem)] leading-none text-rojo moderna:leading-[1.05] moderna:text-tinta">
                 {actual.numero}. {actual.nombre}
               </p>
               {actual.verso && (
-                <p className="mt-[2vh] text-[clamp(1.5rem,3.2vw,3.4rem)] leading-snug font-semibold italic">
+                <p className="mt-[2vh] text-[clamp(1.5rem,3.2vw,3.4rem)] leading-snug font-semibold italic moderna:font-medium moderna:not-italic moderna:text-tinta/80">
                   “{actual.verso}”
                 </p>
               )}
@@ -182,7 +182,7 @@ export default function JuegoAnfitrion({ sala, cartas, jugadores, enLinea, perso
       </div>
 
       {sala.estado === 'pausa' && (
-        <p className="rounded-2xl bg-mostaza py-3 text-center text-[clamp(1.4rem,2.5vw,2.4rem)] font-extrabold">
+        <p className="rounded-2xl bg-mostaza py-3 text-center text-[clamp(1.4rem,2.5vw,2.4rem)] font-extrabold moderna:anim-entrada moderna:rounded-3xl moderna:border moderna:border-mostaza/50 moderna:bg-mostaza/25">
           ⏸️ Juego en pausa
         </p>
       )}
@@ -193,23 +193,23 @@ export default function JuegoAnfitrion({ sala, cartas, jugadores, enLinea, perso
       )}
 
       {/* Controles */}
-      <div className="flex flex-wrap items-center gap-3 rounded-3xl border-4 border-tinta bg-white p-3">
+      <div className="flex flex-wrap items-center gap-3 rounded-3xl border-4 border-tinta bg-white p-3 moderna:glass moderna:anim-entrada moderna:rounded-[2rem]">
         <button
           onClick={() => void sacar()}
           disabled={!jugando || sacando}
-          className="min-h-16 min-w-[14rem] flex-1 rounded-2xl bg-verde px-6 text-2xl font-extrabold text-white shadow-lg disabled:opacity-50 sm:flex-none"
+          className="min-h-16 min-w-[14rem] flex-1 rounded-2xl bg-verde px-6 text-2xl font-extrabold text-white shadow-lg disabled:opacity-50 sm:flex-none moderna:boton-vivo"
         >
           {sacando ? 'Sacando…' : 'Siguiente carta ▶'}
         </button>
         <button
           onClick={() => pausar(jugando)}
           disabled={cambiando}
-          className="min-h-16 rounded-2xl border-4 border-tinta bg-mostaza px-5 text-xl font-extrabold disabled:opacity-50"
+          className="min-h-16 rounded-2xl border-4 border-tinta bg-mostaza px-5 text-xl font-extrabold disabled:opacity-50 moderna:glass-boton"
         >
           {jugando ? '⏸️ Pausa' : '▶️ Reanudar'}
         </button>
 
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-papel px-3 py-2">
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-papel px-3 py-2 moderna:glass-suave">
           <label className="flex min-h-12 cursor-pointer items-center gap-2 text-lg font-bold">
             <input
               type="checkbox"
@@ -223,7 +223,7 @@ export default function JuegoAnfitrion({ sala, cartas, jugadores, enLinea, perso
           <select
             value={auto.intervalo}
             onChange={(e) => auto.setIntervalo(Number(e.target.value))}
-            className="min-h-12 rounded-xl border-2 border-tinta bg-white px-2 text-lg"
+            className="min-h-12 rounded-xl border-2 border-tinta bg-white px-2 text-lg moderna:campo"
             aria-label="Segundos entre cartas"
           >
             {Array.from({ length: (INTERVALO_MAX - INTERVALO_MIN) / 2 + 1 }, (_, i) => INTERVALO_MIN + i * 2).map(
@@ -242,7 +242,7 @@ export default function JuegoAnfitrion({ sala, cartas, jugadores, enLinea, perso
         <button
           onClick={() => actual && cantor.cantar(actual)}
           disabled={!actual || cantor.silencio}
-          className="min-h-16 rounded-2xl border-4 border-tinta bg-white px-5 text-xl font-extrabold disabled:opacity-40"
+          className="min-h-16 rounded-2xl border-4 border-tinta bg-white px-5 text-xl font-extrabold disabled:opacity-40 moderna:glass-boton"
           title="Repetir (tecla R)"
         >
           🔁 Repetir
@@ -252,7 +252,7 @@ export default function JuegoAnfitrion({ sala, cartas, jugadores, enLinea, perso
 
         <button
           onClick={() => setVerTodas(true)}
-          className="ml-auto min-h-16 rounded-2xl border-4 border-tinta/30 bg-white px-5 text-xl font-bold"
+          className="ml-auto min-h-16 rounded-2xl border-4 border-tinta/30 bg-white px-5 text-xl font-bold moderna:glass-boton"
         >
           🃏 Ver todas
         </button>
@@ -277,18 +277,25 @@ function PanelTodas({
 }) {
   const orden = new Map(cartas.map((c) => [c.personaje_id, c.orden]))
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/40" onClick={(e) => e.target === e.currentTarget && onCerrar()}>
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-black/40 moderna:bg-black/25"
+      onClick={(e) => e.target === e.currentTarget && onCerrar()}
+    >
       <aside
-        className="flex h-full w-[min(40rem,92vw)] flex-col bg-papel shadow-2xl"
+        className="flex h-full w-[min(40rem,92vw)] flex-col bg-papel shadow-2xl moderna:glass-fuerte moderna:panel-lateral moderna:rounded-l-[2rem]"
         role="dialog"
         aria-modal="true"
         aria-label="Todas las cartas"
       >
-        <header className="flex items-center justify-between border-b-4 border-rojo px-5 py-3">
-          <h2 className="font-cartel text-2xl text-rojo">
+        <header className="flex items-center justify-between border-b-4 border-rojo px-5 py-3 moderna:border-b moderna:linea-vidrio">
+          <h2 className="font-cartel text-2xl text-rojo moderna:text-tinta">
             Salieron {cartas.length} de {personajes.length}
           </h2>
-          <button onClick={onCerrar} className="flex h-12 w-12 items-center justify-center text-3xl" aria-label="Cerrar">
+          <button
+            onClick={onCerrar}
+            className="flex h-12 w-12 items-center justify-center text-3xl moderna:glass-boton moderna:rounded-full moderna:text-2xl"
+            aria-label="Cerrar"
+          >
             ×
           </button>
         </header>
@@ -299,7 +306,7 @@ function PanelTodas({
               <li key={p.id} className={`relative ${salio ? '' : 'opacity-35 grayscale'}`}>
                 <Carta numero={p.numero} nombre={p.nombre} imagenUrl={urlPublica(p.imagen_path)} />
                 {salio && (
-                  <span className="absolute -top-1 -right-1 rounded-full bg-rojo px-2 text-sm font-bold text-white">
+                  <span className="absolute -top-1 -right-1 rounded-full bg-rojo px-2 text-sm font-bold text-white moderna:shadow-md">
                     #{salio}
                   </span>
                 )}

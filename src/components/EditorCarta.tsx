@@ -222,7 +222,7 @@ export default function EditorCarta({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center sm:p-4 moderna:bg-black/35"
       role="dialog"
       aria-modal="true"
       aria-labelledby="titulo-editor"
@@ -230,17 +230,17 @@ export default function EditorCarta({
     >
       <form
         onSubmit={guardar}
-        className="flex max-h-[100dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-papel shadow-2xl sm:max-h-[95dvh] sm:rounded-3xl"
+        className="flex max-h-[100dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-papel shadow-2xl sm:max-h-[95dvh] sm:rounded-3xl moderna:glass-fuerte moderna:anim-entrada moderna:rounded-t-[2rem] sm:moderna:rounded-[2rem]"
       >
-        <header className="flex items-center justify-between gap-2 border-b-4 border-rojo px-5 py-3">
-          <h2 id="titulo-editor" className="font-cartel text-2xl text-rojo">
+        <header className="flex items-center justify-between gap-2 border-b-4 border-rojo px-5 py-3 moderna:border-b moderna:linea-vidrio">
+          <h2 id="titulo-editor" className="font-cartel text-2xl text-rojo moderna:text-tinta">
             {esNueva ? 'Nueva carta' : 'Editar carta'}
           </h2>
           <button
             type="button"
             onClick={onCerrar}
             disabled={guardando}
-            className="flex h-12 w-12 items-center justify-center rounded-full text-3xl hover:bg-black/10"
+            className="flex h-12 w-12 items-center justify-center rounded-full text-3xl hover:bg-black/10 moderna:glass-boton moderna:text-2xl"
             aria-label="Cerrar"
           >
             ×
@@ -264,14 +264,14 @@ export default function EditorCarta({
               <button
                 type="button"
                 onClick={() => inputGaleria.current?.click()}
-                className="min-h-12 flex-1 rounded-xl border-2 border-tinta bg-white px-3 font-bold"
+                className="min-h-12 flex-1 rounded-xl border-2 border-tinta bg-white px-3 font-bold moderna:glass-boton"
               >
                 🖼️ Elegir foto
               </button>
               <button
                 type="button"
                 onClick={() => inputCamara.current?.click()}
-                className="min-h-12 flex-1 rounded-xl border-2 border-tinta bg-white px-3 font-bold"
+                className="min-h-12 flex-1 rounded-xl border-2 border-tinta bg-white px-3 font-bold moderna:glass-boton"
               >
                 📷 Tomar foto
               </button>
@@ -315,7 +315,7 @@ export default function EditorCarta({
                 onChange={(e) => setNombre(e.target.value)}
                 maxLength={40}
                 placeholder="La tía Rosa"
-                className="min-h-12 rounded-xl border-2 border-tinta bg-white px-3 text-lg"
+                className="min-h-12 rounded-xl border-2 border-tinta bg-white px-3 text-lg moderna:campo"
                 required
               />
             </label>
@@ -327,7 +327,7 @@ export default function EditorCarta({
                 min={1}
                 value={numero}
                 onChange={(e) => setNumero(e.target.value)}
-                className="min-h-12 w-32 rounded-xl border-2 border-tinta bg-white px-3 text-lg"
+                className="min-h-12 w-32 rounded-xl border-2 border-tinta bg-white px-3 text-lg moderna:campo"
                 required
               />
             </label>
@@ -339,7 +339,7 @@ export default function EditorCarta({
                 maxLength={MAX_VERSO}
                 rows={4}
                 placeholder="La que siempre llega tarde pero con tamales."
-                className="rounded-xl border-2 border-tinta bg-white px-3 py-2 text-lg"
+                className="rounded-xl border-2 border-tinta bg-white px-3 py-2 text-lg moderna:campo"
               />
               <span className="self-end text-xs text-tinta/60">
                 {verso.length}/{MAX_VERSO}
@@ -362,7 +362,7 @@ export default function EditorCarta({
           </p>
         )}
 
-        <footer className="flex flex-wrap items-center gap-3 border-t-2 border-tinta/10 px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <footer className="flex flex-wrap items-center gap-3 border-t-2 border-tinta/10 px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] moderna:border-t moderna:linea-vidrio">
           {!esNueva &&
             (confirmarBorrar ? (
               <div className="flex items-center gap-2">
@@ -371,7 +371,7 @@ export default function EditorCarta({
                   type="button"
                   onClick={borrar}
                   disabled={guardando}
-                  className="min-h-12 rounded-xl bg-rojo px-4 font-bold text-white"
+                  className="min-h-12 rounded-xl bg-rojo px-4 font-bold text-white moderna:boton-vivo"
                 >
                   Sí, borrar
                 </button>
@@ -396,7 +396,7 @@ export default function EditorCarta({
           <button
             type="submit"
             disabled={guardando}
-            className="ml-auto min-h-12 rounded-xl bg-verde px-6 text-lg font-extrabold text-white shadow disabled:opacity-60"
+            className="ml-auto min-h-12 rounded-xl bg-verde px-6 text-lg font-extrabold text-white shadow disabled:opacity-60 moderna:boton-vivo"
           >
             {guardando ? 'Guardando…' : 'Guardar'}
           </button>

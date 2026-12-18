@@ -1,7 +1,21 @@
 const COLORES = ['#c8102e', '#e0a526', '#1f8a4c', '#e4007c', '#233d91']
 
-/** Tira decorativa de papel picado para los encabezados. */
+/**
+ * Tira decorativa de papel picado para los encabezados.
+ * En la piel moderna se cambia por un espacio del mismo alto con una línea fina de color.
+ */
 export default function PapelPicado({ className = '' }: { className?: string }) {
+  return (
+    <>
+      <TiraPapel className={`moderna:hidden ${className}`} />
+      <div aria-hidden="true" className={`hidden h-10 moderna:block ${className}`}>
+        <div className="mx-auto h-[3px] w-full bg-linear-to-r from-rosa/0 via-anil/45 to-rosa/0 dark:via-anil/70" />
+      </div>
+    </>
+  )
+}
+
+function TiraPapel({ className }: { className: string }) {
   const banderas = 14
   const ancho = 40
   return (

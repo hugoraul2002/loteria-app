@@ -20,7 +20,7 @@ export default function Tabla({ tabla, porId, className = '', encima, onTocar, r
   const n = Math.round(Math.sqrt(tabla.length))
   return (
     <div
-      className={`grid gap-[1.5%] rounded-xl border-4 border-tinta bg-mostaza p-[2%] shadow-lg ${className}`}
+      className={`grid gap-[1.5%] rounded-xl border-4 border-tinta bg-mostaza p-[2%] shadow-lg moderna:glass moderna:gap-[2%] moderna:rounded-[1.75rem] moderna:p-[2.5%] ${className}`}
       style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}
     >
       {tabla.map((id, i) => {
@@ -28,7 +28,7 @@ export default function Tabla({ tabla, porId, className = '', encima, onTocar, r
         const estilo = !resaltar
           ? ''
           : resaltar.has(i)
-            ? 'rounded-[6%] ring-[0.4rem] ring-rosa ring-offset-2 ring-offset-mostaza relative z-10'
+            ? 'rounded-[6%] ring-[0.4rem] ring-rosa ring-offset-2 ring-offset-mostaza relative z-10 moderna:rounded-[9%] moderna:ring-[0.3rem] moderna:ring-offset-transparent'
             : 'opacity-35 grayscale'
         const carta = (
           <Carta
@@ -45,7 +45,7 @@ export default function Tabla({ tabla, porId, className = '', encima, onTocar, r
             key={id}
             type="button"
             onClick={() => onTocar(id)}
-            className="block w-full text-left active:scale-95"
+            className="block w-full text-left active:scale-95 moderna:transition-transform moderna:duration-150 moderna:ease-out"
             aria-label={p?.nombre}
           >
             {carta}

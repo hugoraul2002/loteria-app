@@ -95,7 +95,7 @@ export default function SalaJugador() {
   return (
     <main className={`min-h-dvh ${enJuego && tablaValida ? 'pb-36' : 'pb-10'}`}>
       {!vivo.conectadoEstable && (
-        <div className="sticky top-0 z-50 bg-rojo px-4 py-2 text-center font-bold text-white" role="status">
+        <div className="sticky top-0 z-50 bg-rojo px-4 py-2 text-center font-bold text-white moderna:velo moderna:bg-rojo/85" role="status">
           Reconectando…
         </div>
       )}
@@ -128,13 +128,13 @@ export default function SalaJugador() {
               />
             ) : (
               <>
-                <p className="rounded-xl bg-verde px-4 py-3 text-center text-lg font-bold text-white">
+                <p className="rounded-xl bg-verde px-4 py-3 text-center text-lg font-bold text-white moderna:boton-vivo moderna:anim-entrada moderna:rounded-2xl">
                   ✅ ¡Lista tu tabla! Esperando a que empiece el juego…
                 </p>
                 <Tabla tabla={tablaValida} porId={baraja.porId} />
                 <button
                   onClick={() => setCambiandoTabla(true)}
-                  className="min-h-12 rounded-xl border-2 border-tinta bg-white font-bold"
+                  className="min-h-12 rounded-xl border-2 border-tinta bg-white font-bold moderna:glass-boton moderna:rounded-2xl"
                 >
                   🔀 Cambiar de tabla
                 </button>
@@ -186,11 +186,11 @@ export default function SalaJugador() {
 
 function ListaJugadores({ nombres }: { nombres: string[] }) {
   return (
-    <section className="rounded-2xl border-2 border-tinta/20 bg-white/70 p-4">
+    <section className="rounded-2xl border-2 border-tinta/20 bg-white/70 p-4 moderna:glass moderna:anim-entrada moderna:rounded-3xl">
       <h3 className="mb-2 font-bold">En la sala ({nombres.length})</h3>
       <ul className="flex flex-wrap gap-2">
         {nombres.map((n, i) => (
-          <li key={`${n}-${i}`} className="rounded-full bg-papel px-3 py-1 font-semibold">
+          <li key={`${n}-${i}`} className="rounded-full bg-papel px-3 py-1 font-semibold moderna:glass-suave">
             {n}
           </li>
         ))}
@@ -204,9 +204,9 @@ function Aviso({ titulo, children }: { titulo: string; children: React.ReactNode
     <main className="min-h-dvh">
       <PapelPicado />
       <div className="mx-auto flex max-w-md flex-col items-center gap-4 px-5 py-10 text-center text-lg">
-        <h1 className="font-cartel text-4xl text-rojo">{titulo}</h1>
+        <h1 className="font-cartel text-4xl text-rojo moderna:texto-degradado moderna:pb-1">{titulo}</h1>
         {children}
-        <Link to="/" className="min-h-12 rounded-xl bg-rojo px-6 py-3 font-bold text-white">
+        <Link to="/" className="min-h-12 rounded-xl bg-rojo px-6 py-3 font-bold text-white moderna:boton-vivo">
           Volver al inicio
         </Link>
       </div>

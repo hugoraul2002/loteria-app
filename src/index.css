@@ -1,5 +1,15 @@
-@import url('https://fonts.googleapis.com/css2?family=Rye&family=Alfa+Slab+One&family=Nunito:wght@400;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Rye&family=Alfa+Slab+One&family=Nunito:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
+
+/*
+ * Dos "pieles": clásica (lotería tradicional, la de siempre) y moderna (vidrio líquido, claro/oscuro).
+ * La elige cada dispositivo (src/lib/apariencia.ts) y se marca en <html data-skin data-theme>.
+ *   moderna:xxx  → solo con la piel moderna
+ *   dark:xxx     → solo con la piel moderna en modo oscuro (la clásica siempre es clara).
+ *                  Lleva más especificidad que moderna: para ganarle siempre (moderna:bg-x dark:bg-y).
+ */
+@custom-variant moderna (&:where([data-skin='moderna'], [data-skin='moderna'] *));
+@custom-variant dark (&:is([data-skin='moderna'][data-theme='dark'] *));
 
 @theme {
   --color-papel: #fbf3e0;
@@ -51,6 +61,11 @@ body {
   0% { transform: translateY(-12%) rotate(-4deg) scale(0.85); opacity: 0; }
   70% { transform: translateY(1%) rotate(1deg) scale(1.03); opacity: 1; }
   100% { transform: none; opacity: 1; }
+}
+/* Frijolito (piel clásica). En la moderna es una ficha de vidrio: ver más abajo. */
+.frijol {
+  background: radial-gradient(ellipse at 32% 28%, #c58b5a 0%, #8a5230 30%, #5a3014 70%, #3b1d0a 100%);
+  box-shadow: 0 4px 6px rgba(0,0,0,.45), inset -3px -4px 6px rgba(0,0,0,.35);
 }
 .anim-frijol { animation: frijol-cae 260ms cubic-bezier(.2,.9,.3,1.3) both; }
 .anim-carta { animation: carta-entra 450ms cubic-bezier(.2,.9,.3,1.2) both; }
@@ -104,5 +119,320 @@ body {
   * {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+}
+
+/* =====================================================================================
+ * PIEL MODERNA — "vidrio líquido", modo claro y oscuro
+ * Nada de esto aplica a la piel clásica.
+ * ===================================================================================== */
+
+/* (Sin @layer: así ganan a las reglas clásicas de arriba, que tampoco tienen capa.) */
+[data-skin='moderna'] {
+  color-scheme: light;
+  --fondo-base: #eef1f7;
+  /* Los colores de la marca, más limpios. Sirven de fondo (con texto blanco) y de texto. */
+  --color-papel: rgb(255 255 255 / 0.55);
+  --color-tinta: #0f172a;
+  --color-rojo: #e11d48;
+  --color-mostaza: #f59e0b;
+  --color-verde: #059669;
+  --color-rosa: #db2777;
+  --color-anil: #4f46e5;
+  --color-frijol: #7c2d12;
+  --font-cartel: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-carta: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Vidrio */
+  --vidrio: rgb(255 255 255 / 0.66);
+  --vidrio-fuerte: rgb(255 255 255 / 0.84);
+  --vidrio-suave: rgb(255 255 255 / 0.55);
+  --vidrio-borde: rgb(255 255 255 / 0.8);
+  --vidrio-linea: rgb(15 23 42 / 0.12);
+  --vidrio-brillo: rgb(255 255 255 / 0.6);
+  --vidrio-sombra: 0 12px 32px -10px rgb(30 41 59 / 0.22), 0 2px 6px -2px rgb(30 41 59 / 0.08);
+  --vidrio-blur: 20px;
+  --vidrio-campo: rgb(255 255 255 / 0.78);
+  --vidrio-carta: rgb(255 255 255 / 0.74);
+  --sombra-carta: 0 8px 18px -8px rgb(15 23 42 / 0.35);
+}
+
+[data-skin='moderna'][data-theme='dark'] {
+  color-scheme: dark;
+  --fondo-base: #0a0e1c;
+  --color-papel: rgb(255 255 255 / 0.07);
+  --color-tinta: #eef2ff;
+  --color-rojo: #f43f5e;
+  --color-rosa: #ec4899;
+  --color-anil: #6366f1;
+
+  --vidrio: rgb(24 30 52 / 0.58);
+  --vidrio-fuerte: rgb(17 22 40 / 0.88);
+  --vidrio-suave: rgb(255 255 255 / 0.07);
+  --vidrio-borde: rgb(255 255 255 / 0.14);
+  --vidrio-linea: rgb(255 255 255 / 0.14);
+  --vidrio-brillo: rgb(255 255 255 / 0.09);
+  --vidrio-sombra: 0 14px 40px -12px rgb(0 0 0 / 0.7), 0 2px 8px -2px rgb(0 0 0 / 0.45);
+  --vidrio-campo: rgb(255 255 255 / 0.07);
+  --vidrio-carta: rgb(255 255 255 / 0.08);
+  --sombra-carta: 0 10px 22px -10px rgb(0 0 0 / 0.8);
+}
+
+/* Tipografía moderna: una sola familia, con peso de verdad para títulos y números */
+[data-skin='moderna'] .font-cartel,
+[data-skin='moderna'] .font-carta {
+  font-synthesis: none;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+[data-skin='moderna'] .font-carta { font-weight: 700; }
+
+[data-skin='moderna'] body {
+  background: var(--fondo-base);
+  background-image: none;
+  color: var(--color-tinta);
+}
+
+/* Manchas de color que flotan despacio detrás del vidrio (sin filtros: degradados ya difuminados) */
+[data-skin='moderna'] body::before,
+[data-skin='moderna'] body::after {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  will-change: transform;
+}
+[data-skin='moderna'] body::before {
+  background:
+    radial-gradient(circle 42vmax at 22% 24%, rgb(244 114 182 / 0.5), rgb(244 114 182 / 0.175) 45%, rgb(244 114 182 / 0) 72%),
+    radial-gradient(circle 42vmax at 80% 70%, rgb(129 140 248 / 0.5), rgb(129 140 248 / 0.175) 45%, rgb(129 140 248 / 0) 72%);
+  animation: mancha-a 32s ease-in-out infinite alternate;
+}
+[data-skin='moderna'] body::after {
+  background:
+    radial-gradient(circle 42vmax at 78% 18%, rgb(251 191 36 / 0.38), rgb(251 191 36 / 0.133) 45%, rgb(251 191 36 / 0) 72%),
+    radial-gradient(circle 42vmax at 26% 82%, rgb(45 212 191 / 0.36), rgb(45 212 191 / 0.126) 45%, rgb(45 212 191 / 0) 72%);
+  animation: mancha-b 40s ease-in-out infinite alternate;
+}
+[data-skin='moderna'][data-theme='dark'] body::before {
+  background:
+    radial-gradient(circle 42vmax at 22% 24%, rgb(219 39 119 / 0.32), rgb(219 39 119 / 0.112) 45%, rgb(219 39 119 / 0) 72%),
+    radial-gradient(circle 42vmax at 80% 70%, rgb(99 102 241 / 0.36), rgb(99 102 241 / 0.126) 45%, rgb(99 102 241 / 0) 72%);
+}
+[data-skin='moderna'][data-theme='dark'] body::after {
+  background:
+    radial-gradient(circle 42vmax at 78% 18%, rgb(245 158 11 / 0.16), rgb(245 158 11 / 0.056) 45%, rgb(245 158 11 / 0) 72%),
+    radial-gradient(circle 42vmax at 26% 82%, rgb(14 165 233 / 0.24), rgb(14 165 233 / 0.084) 45%, rgb(14 165 233 / 0) 72%);
+}
+
+@keyframes mancha-a {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(6%, 5%, 0) scale(1.12); }
+}
+@keyframes mancha-b {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  100% { transform: translate3d(-6%, 4%, 0) rotate(8deg); }
+}
+
+/* ---------- Utilidades de vidrio (se usan con el prefijo moderna:) ---------- */
+
+/* Panel grande de vidrio esmerilado. Úsalo con moderación: el desenfoque cuesta en teléfonos. */
+@utility glass {
+  background-color: var(--vidrio);
+  background-image: linear-gradient(180deg, var(--vidrio-brillo), transparent 42%);
+  -webkit-backdrop-filter: blur(var(--vidrio-blur)) saturate(170%);
+  backdrop-filter: blur(var(--vidrio-blur)) saturate(170%);
+  border: 1px solid var(--vidrio-borde);
+  box-shadow: inset 0 1px 0 0 var(--vidrio-brillo), var(--vidrio-sombra);
+}
+
+/* Hojas y diálogos: casi opacos para leer bien encima de cualquier cosa */
+@utility glass-fuerte {
+  background-color: var(--vidrio-fuerte);
+  background-image: linear-gradient(180deg, var(--vidrio-brillo), transparent 30%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid var(--vidrio-borde);
+  box-shadow: inset 0 1px 0 0 var(--vidrio-brillo), var(--vidrio-sombra);
+}
+
+/* Relleno translúcido SIN desenfoque: para piezas pequeñas o repetidas (chips, casillas) */
+@utility glass-suave {
+  background-color: var(--vidrio-suave);
+  border: 1px solid var(--vidrio-borde);
+  box-shadow: inset 0 1px 0 0 var(--vidrio-brillo), 0 1px 3px rgb(15 23 42 / 0.08);
+}
+
+/* Carta moderna: tarjeta clara con borde luminoso (sin desenfoque: hay muchas en pantalla) */
+@utility carta-vidrio {
+  background-color: var(--vidrio-carta);
+  background-image: linear-gradient(180deg, var(--vidrio-brillo), transparent 35%);
+  border: 1px solid var(--vidrio-borde);
+  box-shadow: inset 0 1px 0 0 var(--vidrio-brillo), var(--sombra-carta);
+}
+
+/* Botón secundario de vidrio */
+@utility glass-boton {
+  background-color: var(--vidrio-suave);
+  background-image: linear-gradient(180deg, var(--vidrio-brillo), transparent 60%);
+  border: 1px solid var(--vidrio-borde);
+  box-shadow: inset 0 1px 0 0 var(--vidrio-brillo), 0 2px 8px -2px rgb(15 23 42 / 0.14);
+  transition: transform 160ms cubic-bezier(.22, 1, .36, 1), box-shadow 200ms ease, background-color 200ms ease;
+  &:active:not(:disabled) { transform: scale(0.97); }
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background-color: var(--vidrio);
+      box-shadow: inset 0 1px 0 0 var(--vidrio-brillo), 0 6px 16px -6px rgb(15 23 42 / 0.25);
+    }
+  }
+}
+
+/* Botón de color (rojo, verde, añil…): mantiene su color de fondo y le pone brillo y resplandor */
+@utility boton-vivo {
+  border-color: transparent;
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0) 55%);
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.45),
+    inset 0 -1px 0 0 rgb(0 0 0 / 0.08),
+    0 10px 24px -10px rgb(15 23 42 / 0.45);
+  transition: transform 160ms cubic-bezier(.22, 1, .36, 1), box-shadow 200ms ease, filter 200ms ease;
+  &:active:not(:disabled) { transform: scale(0.97); }
+  @media (hover: hover) {
+    &:hover:not(:disabled) { filter: brightness(1.06) saturate(1.05); transform: translateY(-1px); }
+  }
+}
+
+/* Campos de texto y selects */
+@utility campo {
+  background-color: var(--vidrio-campo);
+  border: 1px solid var(--vidrio-linea);
+  color: var(--color-tinta);
+  box-shadow: inset 0 1px 2px rgb(15 23 42 / 0.06);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+  &::placeholder { color: color-mix(in oklab, var(--color-tinta) 40%, transparent); }
+  &:focus { outline: none; border-color: var(--color-anil); box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-anil) 25%, transparent); }
+}
+
+/* Separadores finos */
+@utility linea-vidrio {
+  border-color: var(--vidrio-linea);
+}
+
+/* Barra inferior del botón ¡LOTERÍA!: se funde con el fondo */
+@utility barra-inferior {
+  background-image: linear-gradient(to top, var(--fondo-base) 35%, color-mix(in oklab, var(--fondo-base) 70%, transparent) 70%, transparent);
+}
+
+/* Capa a pantalla completa con desenfoque (grito de lotería) */
+@utility velo {
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+}
+
+/* Texto con degradado (títulos de celebración) */
+@utility texto-degradado {
+  background-image: linear-gradient(100deg, var(--color-rosa), var(--color-rojo) 45%, #f97316);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Entrada suave de paneles (solo al aparecer) */
+@utility anim-entrada {
+  animation: entrada 420ms cubic-bezier(.22, 1, .36, 1) backwards;
+}
+
+/* Panel lateral que entra desde la derecha */
+@utility panel-lateral {
+  animation: panel-entra 380ms cubic-bezier(.22, 1, .36, 1) backwards;
+}
+
+/* Sin backdrop-filter (navegadores viejos): vidrio más opaco para que se lea */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-skin='moderna'] { --vidrio: rgb(255 255 255 / 0.9); --vidrio-fuerte: rgb(255 255 255 / 0.97); }
+  [data-skin='moderna'][data-theme='dark'] { --vidrio: rgb(24 30 52 / 0.94); --vidrio-fuerte: rgb(17 22 40 / 0.98); }
+}
+
+/* ---------- Movimiento de la piel moderna: sutil ---------- */
+@keyframes entrada {
+  0% { opacity: 0; transform: translateY(10px) scale(0.985); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes panel-entra {
+  0% { opacity: 0; transform: translateX(32px); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes carta-moderna {
+  0% { opacity: 0; transform: translateY(8px) scale(0.94); filter: blur(6px); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes ficha-pone {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  70% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes grito-moderno {
+  0% { opacity: 0; transform: scale(0.88); letter-spacing: 0.06em; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes aviso-moderno {
+  0% { opacity: 0; transform: translateX(24px) scale(0.98); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes resplandor {
+  0%, 100% { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 12px 30px -10px rgb(225 29 72 / 0.55), 0 0 0 0 rgb(244 63 94 / 0); }
+  50% { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 14px 36px -8px rgb(225 29 72 / 0.7), 0 0 0 6px rgb(244 63 94 / 0.12); }
+}
+@keyframes aparece-menu {
+  0% { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  100% { opacity: 1; transform: none; }
+}
+
+[data-skin='moderna'] .anim-carta { animation: carta-moderna 460ms cubic-bezier(.22, 1, .36, 1) both; }
+[data-skin='moderna'] .anim-grito { animation: grito-moderno 420ms cubic-bezier(.22, 1, .36, 1) both; }
+[data-skin='moderna'] .anim-aviso { animation: aviso-moderno 380ms cubic-bezier(.22, 1, .36, 1) both; }
+[data-skin='moderna'] .anim-menu { animation: aparece-menu 200ms cubic-bezier(.22, 1, .36, 1) both; transform-origin: top right; }
+
+/* Ficha de vidrio (el "frijolito" moderno): brillante y translúcida, deja ver la foto */
+[data-skin='moderna'] .frijol {
+  aspect-ratio: 1;
+  width: 44%;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.95) 0 9%, rgb(255 255 255 / 0) 32%),
+    linear-gradient(150deg, rgb(251 113 133 / 0.82), rgb(225 29 72 / 0.86) 55%, rgb(190 18 60 / 0.9));
+  border: 2px solid rgb(255 255 255 / 0.85);
+  box-shadow:
+    0 6px 14px -4px rgb(190 18 60 / 0.6),
+    inset 0 -3px 6px rgb(0 0 0 / 0.18),
+    inset 0 2px 3px rgb(255 255 255 / 0.55);
+}
+[data-skin='moderna'] .anim-frijol { animation: ficha-pone 300ms cubic-bezier(.34, 1.4, .64, 1) both; }
+
+/* El botón ¡LOTERÍA! moderno: degradado vivo con un resplandor que respira */
+[data-skin='moderna'] .boton-loteria {
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 9999px;
+  background-image:
+    linear-gradient(180deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0) 55%),
+    linear-gradient(100deg, #db2777, #e11d48 45%, #f97316);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 12px 30px -10px rgb(225 29 72 / 0.55);
+  letter-spacing: 0.01em;
+  transition: transform 160ms cubic-bezier(.22, 1, .36, 1), filter 200ms ease;
+  animation: resplandor 2.8s ease-in-out infinite;
+}
+[data-skin='moderna'] .boton-loteria:active:not(:disabled) { transform: scale(0.97); translate: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-skin='moderna'] *,
+  [data-skin='moderna'] *::before,
+  [data-skin='moderna'] *::after,
+  [data-skin='moderna'] body::before,
+  [data-skin='moderna'] body::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
   }
 }

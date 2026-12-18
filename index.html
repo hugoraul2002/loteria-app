@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-skin="clasica" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -9,6 +9,26 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Lotería" />
     <title>Lotería Familiar</title>
+    <script>
+      // Apariencia (preferencia del dispositivo) ANTES de pintar, para que no parpadee.
+      // Misma lógica que src/lib/apariencia.ts.
+      (function () {
+        var skin = 'clasica', modo = 'sistema'
+        try {
+          skin = localStorage.getItem('loteria.skin') === 'moderna' ? 'moderna' : 'clasica'
+          modo = localStorage.getItem('loteria.modo') || 'sistema'
+        } catch (e) {}
+        var oscuro =
+          skin === 'moderna' &&
+          (modo === 'oscuro' ||
+            (modo !== 'claro' && !!window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches))
+        var raiz = document.documentElement
+        raiz.setAttribute('data-skin', skin)
+        raiz.setAttribute('data-theme', oscuro ? 'dark' : 'light')
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) meta.setAttribute('content', skin === 'clasica' ? '#c8102e' : oscuro ? '#0a0e1c' : '#eef1f7')
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

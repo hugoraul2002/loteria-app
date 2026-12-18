@@ -120,7 +120,7 @@ export default function GrabadorAudio({ audioActual, nuevo, onGrabado, quitar, o
   const urlParaEscuchar = nuevo?.url ?? (quitar ? null : audioActual)
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border-2 border-tinta/20 bg-white p-3">
+    <div className="flex flex-col gap-2 rounded-xl border-2 border-tinta/20 bg-white p-3 moderna:glass-suave moderna:rounded-2xl">
       <p className="font-bold">
         Audio <span className="font-normal text-tinta/60">(opcional, máx. {MAX_SEGUNDOS} s)</span>
       </p>
@@ -136,12 +136,12 @@ export default function GrabadorAudio({ audioActual, nuevo, onGrabado, quitar, o
           <button
             type="button"
             onClick={parar}
-            className="min-h-12 rounded-xl bg-rojo px-4 font-bold text-white"
+            className="min-h-12 rounded-xl bg-rojo px-4 font-bold text-white moderna:boton-vivo"
           >
             ⏹ Detener
           </button>
           <div className="h-3 flex-1 overflow-hidden rounded-full bg-tinta/10">
-            <div className="h-full bg-rojo" style={{ width: `${(segundos / MAX_SEGUNDOS) * 100}%` }} />
+            <div className="h-full bg-rojo moderna:rounded-full moderna:bg-linear-to-r moderna:from-rosa moderna:to-rojo" style={{ width: `${(segundos / MAX_SEGUNDOS) * 100}%` }} />
           </div>
           <span className="w-14 text-right font-mono tabular-nums">
             <span className="mr-1 inline-block h-2.5 w-2.5 animate-pulse rounded-full bg-rojo" />
@@ -155,7 +155,7 @@ export default function GrabadorAudio({ audioActual, nuevo, onGrabado, quitar, o
             type="button"
             onClick={empezar}
             disabled={disabled}
-            className="min-h-12 rounded-xl border-2 border-tinta bg-white px-3 font-bold disabled:opacity-50"
+            className="min-h-12 rounded-xl border-2 border-tinta bg-white px-3 font-bold disabled:opacity-50 moderna:glass-boton"
           >
             {urlParaEscuchar ? '🔁 Volver a grabar' : '⏺ Grabar'}
           </button>
