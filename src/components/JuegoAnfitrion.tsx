@@ -16,10 +16,12 @@ type Props = {
   personajes: Personaje[]
   porId: Map<number, Personaje>
   cantor: Cantor
+  /** Muestra la carta en cuanto el servidor responde, aunque el evento de tiempo real tarde o se pierda. */
+  onCartaSacada: (carta: CartaCantada) => void
 }
 
 /** Pantalla del cantor en la TV mientras se juega (estado jugando o pausa). */
-export default function JuegoAnfitrion({ sala, cartas, jugadores, enLinea, personajes, porId, cantor }: Props) {
+export default function JuegoAnfitrion({ sala, cartas, jugadores, enLinea, personajes, porId, cantor, onCartaSacada }: Props) {
   const [sacando, setSacando] = useState(false)
   const [cambiando, setCambiando] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -58,9 +60,12 @@ export default function JuegoAnfitrion({ sala, cartas, jugadores, enLinea, perso
       setError(mensajeError(err))
       return false
     }
-    // La carta llega a todos (incluida esta pantalla) por tiempo real.
-    return data ? true : null
-  }, [sala.id])
+    // La carta llega a todos por tiempo real; esta pantalla además la agrega de inmediato.
+    // (Si ya no quedan cartas, PostgREST puede devolver null o una fila con todo en null.)
+    if (data?.id == null) return null
+    onCartaSacada(data)
+    return true
+  }, [sala.id, onCartaSacada])
 
   const auto = useModoAutomatico({ salaId: sala.id, estado: sala.estado, totalCartas: cartas.length, sacar })
 

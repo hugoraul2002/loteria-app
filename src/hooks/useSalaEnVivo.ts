@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { RealtimeChannel } from '@supabase/supabase-js'
+import type { RealtimeChannel, RealtimePostgresChangesPayload } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import { mensajeError } from '../lib/errores'
 import type { CartaCantada, Jugador, Sala } from '../lib/database.types'
@@ -19,6 +19,8 @@ export type SalaEnVivo = {
   error: string | null
   /** Vuelve a leer todo desde la base. */
   recargar: () => Promise<void>
+  /** Agrega una carta que ya sabemos que salió (p. ej. la respuesta de sacar_carta), sin esperar al tiempo real. */
+  agregarCarta: (carta: CartaCantada) => void
 }
 
 function insertarOrdenada(cartas: CartaCantada[], nueva: CartaCantada): CartaCantada[] {
@@ -31,7 +33,11 @@ function insertarOrdenada(cartas: CartaCantada[], nueva: CartaCantada): CartaCan
  * los eventos solo adelantan cambios; ante cualquier duda se recarga todo
  * (al suscribirse o reconectarse, al volver a la pestaña y al recuperar internet).
  */
-export function useSalaEnVivo(salaId: number | null, userId: string | null): SalaEnVivo {
+export function useSalaEnVivo(
+  salaId: number | null,
+  userId: string | null,
+  rol: 'jugador' | 'anfitrion' = 'jugador',
+): SalaEnVivo {
   const [sala, setSala] = useState<Sala | null>(null)
   const [jugadores, setJugadores] = useState<Jugador[]>([])
   const [cartas, setCartas] = useState<CartaCantada[]>([])
@@ -43,6 +49,7 @@ export function useSalaEnVivo(salaId: number | null, userId: string | null): Sal
   const [reintento, setReintento] = useState(0)
   const suscritoRef = useRef(false)
   const rondaRef = useRef<number | null>(null)
+  const estadoRef = useRef<string | null>(null)
   const cargaRef = useRef(0) // solo gana la carga más reciente
 
   const recargar = useCallback(async () => {
@@ -74,6 +81,7 @@ export function useSalaEnVivo(salaId: number | null, userId: string | null): Sal
     }
 
     rondaRef.current = s.ronda
+    estadoRef.current = s.estado
     setSala(s)
     setJugadores(j.data)
     setCartas(c.data)
@@ -86,21 +94,45 @@ export function useSalaEnVivo(salaId: number | null, userId: string | null): Sal
     if (salaId !== null) setCargando(true)
   }, [salaId])
 
+  const agregarCarta = useCallback((carta: CartaCantada) => {
+    if (carta.ronda !== rondaRef.current) return
+    setCartas((cs) => insertarOrdenada(cs, carta))
+  }, [])
+
   // Suscripción a cambios de la base
   useEffect(() => {
     if (salaId === null) return
-    let canal: RealtimeChannel | null = supabase
+    const alCambiarJugador = (cambio: RealtimePostgresChangesPayload<Jugador>) => {
+      if (cambio.eventType === 'DELETE') {
+        const id = (cambio.old as Partial<Jugador>).id
+        setJugadores((js) => js.filter((x) => x.id !== id))
+        return
+      }
+      const j = cambio.new
+      if (j.sala_id !== salaId) return // (el filtro por user_id también trae mis filas de otras salas)
+      setJugadores((js) =>
+        js.some((x) => x.id === j.id) ? js.map((x) => (x.id === j.id ? j : x)) : [...js, j],
+      )
+    }
+
+    const base: RealtimeChannel = supabase
       .channel(`sala-db:${salaId}:${Math.random().toString(36).slice(2)}`)
       .on<Sala>(
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'salas', filter: `id=eq.${salaId}` },
         ({ new: nueva }) => {
           const cambioRonda = rondaRef.current !== null && nueva.ronda !== rondaRef.current
+          const cambioEstado = estadoRef.current !== null && nueva.estado !== estadoRef.current
+          estadoRef.current = nueva.estado
           setSala(nueva)
           if (cambioRonda) {
             // Ronda nueva: las cartas y tablas cambian; mejor leer todo de nuevo.
             rondaRef.current = nueva.ronda
             setCartas([])
+            void recargar()
+          } else if (cambioEstado && rol === 'jugador') {
+            // El jugador no escucha los cambios de los demás (ver abajo): al cambiar el estado
+            // (p. ej. hay ganador) relee todo para tener la tabla del ganador al día.
             void recargar()
           }
         },
@@ -113,22 +145,34 @@ export function useSalaEnVivo(salaId: number | null, userId: string | null): Sal
           setCartas((cs) => insertarOrdenada(cs, carta))
         },
       )
-      .on<Jugador>(
+
+    // Cuidado con el límite de mensajes por segundo de Supabase Realtime (100/s en el plan gratis):
+    // cada frijolito es un UPDATE en `jugadores`, y si los 30 teléfonos escucharan los de todos,
+    // cada carta generaría cientos de mensajes. Por eso:
+    //  * el anfitrión (TV) escucha todos los cambios de jugadores de la sala;
+    //  * el jugador solo escucha las altas (para la lista del lobby) y los cambios de SU fila.
+    if (rol === 'anfitrion') {
+      base.on<Jugador>(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'jugadores', filter: `sala_id=eq.${salaId}` },
-        (cambio) => {
-          if (cambio.eventType === 'DELETE') {
-            const id = (cambio.old as Partial<Jugador>).id
-            setJugadores((js) => js.filter((x) => x.id !== id))
-            return
-          }
-          const j = cambio.new
-          setJugadores((js) =>
-            js.some((x) => x.id === j.id) ? js.map((x) => (x.id === j.id ? j : x)) : [...js, j],
-          )
-        },
+        alCambiarJugador,
       )
-      .subscribe((estado) => {
+    } else {
+      base.on<Jugador>(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'jugadores', filter: `sala_id=eq.${salaId}` },
+        alCambiarJugador,
+      )
+      if (userId) {
+        base.on<Jugador>(
+          'postgres_changes',
+          { event: 'UPDATE', schema: 'public', table: 'jugadores', filter: `user_id=eq.${userId}` },
+          alCambiarJugador,
+        )
+      }
+    }
+
+    let canal: RealtimeChannel | null = base.subscribe((estado) => {
         suscritoRef.current = estado === 'SUBSCRIBED'
         if (estado === 'SUBSCRIBED') {
           setSuscrito(true)
@@ -147,7 +191,7 @@ export function useSalaEnVivo(salaId: number | null, userId: string | null): Sal
       if (canal) void supabase.removeChannel(canal)
       canal = null
     }
-  }, [salaId, recargar, reintento])
+  }, [salaId, userId, rol, recargar, reintento])
 
   // Resincronizar al volver a la pestaña o al recuperar internet
   useEffect(() => {
@@ -206,5 +250,6 @@ export function useSalaEnVivo(salaId: number | null, userId: string | null): Sal
     cargando,
     error,
     recargar,
+    agregarCarta,
   }
 }

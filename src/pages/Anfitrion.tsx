@@ -52,7 +52,7 @@ function Anfitrion({ sesion }: { sesion: Session }) {
     }
   }, [codigo, userId])
 
-  const vivo = useSalaEnVivo(salaId, userId)
+  const vivo = useSalaEnVivo(salaId, userId, 'anfitrion')
   const baraja = useBaraja(vivo.sala?.baraja_id ?? null)
   const enLinea = usePresencia(salaId ? codigo : null, { userId, nombre: 'Anfitrión', rol: 'anfitrion' })
   const cantor = useCantor()
@@ -126,6 +126,7 @@ function Anfitrion({ sesion }: { sesion: Session }) {
           personajes={baraja.personajes}
           porId={baraja.porId}
           cantor={cantor}
+          onCartaSacada={vivo.agregarCarta}
         />
       )}
       {sala.estado === 'terminada' && (
