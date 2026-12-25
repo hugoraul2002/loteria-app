@@ -12,6 +12,7 @@ import {
 import { EncabezadoAdmin } from '../components/AdminLayout'
 import Carta from '../components/Carta'
 import EditorCarta from '../components/EditorCarta'
+import ImportarFotos from '../components/ImportarFotos'
 
 /** El número libre más pequeño (rellena huecos si se borró una carta). */
 function siguienteNumero(ps: Personaje[]): number {
@@ -126,6 +127,7 @@ export default function AdminBaraja({ sesion }: { sesion: Session }) {
 
       <main className="mx-auto flex max-w-6xl flex-col gap-4 px-4 pt-2">
         <Contador total={total} sinFoto={sinFoto} sinVerso={sinVerso} />
+        <ImportarFotos userId={userId} barajaId={baraja.id} personajes={personajes} onCreada={alGuardado} />
         {total >= minimoCartas(3) && (
           <Link
             to={`/admin/baraja/${baraja.id}/imprimir`}
