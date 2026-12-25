@@ -14,10 +14,11 @@ type Props = {
   cartas: CartaCantada[]
   personajes: Personaje[]
   porId: Map<number, Personaje>
+  recargar: () => Promise<void>
 }
 
 /** Pantalla de la TV cuando termina la ronda: celebración, tabla ganadora, nueva ronda o cerrar sala. */
-export default function GanadorAnfitrion({ sala, jugadores, cartas, personajes, porId }: Props) {
+export default function GanadorAnfitrion({ sala, jugadores, cartas, personajes, porId, recargar }: Props) {
   const navegar = useNavigate()
   const ganador = jugadores.find((j) => j.id === sala.ganador_jugador_id) ?? null
   const [tamano, setTamano] = useState(sala.tamano_tabla)
@@ -34,9 +35,11 @@ export default function GanadorAnfitrion({ sala, jugadores, cartas, personajes, 
       p_tamano: tamano,
       p_modo: modo,
     })
+    // Leer la sala ya: si el aviso de tiempo real tarda, el botón seguiría activo y un segundo toque
+    // crearía OTRA ronda, borrando las tablas recién elegidas.
+    await recargar()
     setOcupado(false)
     if (err) setError(mensajeError(err))
-    // Si funcionó, la sala pasa a "lobby" y la pantalla cambia sola por tiempo real.
   }
 
   async function cerrar() {

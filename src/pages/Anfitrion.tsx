@@ -115,6 +115,7 @@ function Anfitrion({ sesion }: { sesion: Session }) {
           enLinea={enLinea}
           totalCartas={baraja.personajes.length}
           cantor={cantor}
+          recargar={vivo.recargar}
         />
       )}
       {(sala.estado === 'jugando' || sala.estado === 'pausa') && (
@@ -127,6 +128,7 @@ function Anfitrion({ sesion }: { sesion: Session }) {
           porId={baraja.porId}
           cantor={cantor}
           onCartaSacada={vivo.agregarCarta}
+          recargar={vivo.recargar}
         />
       )}
       {sala.estado === 'terminada' && (
@@ -137,6 +139,7 @@ function Anfitrion({ sesion }: { sesion: Session }) {
           cartas={vivo.cartas}
           personajes={baraja.personajes}
           porId={baraja.porId}
+          recargar={vivo.recargar}
         />
       )}
       <AvisosReclamos salaId={sala.id} ronda={sala.ronda} jugadores={vivo.jugadores} />
@@ -150,12 +153,14 @@ function Lobby({
   enLinea,
   totalCartas,
   cantor,
+  recargar,
 }: {
   sala: Sala
   jugadores: Jugador[]
   enLinea: Set<string>
   totalCartas: number
   cantor: Cantor
+  recargar: () => Promise<void>
 }) {
   const navegar = useNavigate()
   const [ocupado, setOcupado] = useState(false)
@@ -174,6 +179,7 @@ function Lobby({
       p_tamano: tamano,
       p_modo: modoFinal,
     })
+    await recargar() // no depender solo del aviso de tiempo real
     setOcupado(false)
     if (err) setError(mensajeError(err))
   }
@@ -183,6 +189,7 @@ function Lobby({
     setOcupado(true)
     setError(null)
     const { error: err } = await supabase.rpc('cambiar_estado', { p_sala_id: sala.id, p_estado: 'jugando' })
+    await recargar()
     setOcupado(false)
     if (err) setError(mensajeError(err))
   }

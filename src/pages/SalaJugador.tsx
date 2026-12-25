@@ -67,7 +67,7 @@ export default function SalaJugador() {
 
   if (errorEntrada || vivo.error || sesion.estado === 'error') {
     return (
-      <Aviso titulo="¡Ups!">
+      <Aviso titulo="¡Ups!" reintentar>
         <p>{errorEntrada ?? vivo.error ?? (sesion.estado === 'error' ? sesion.mensaje : '')}</p>
       </Aviso>
     )
@@ -148,6 +148,7 @@ export default function SalaJugador() {
           <>
             {tablaValida ? (
               <JuegoJugador
+                key={sala.ronda}
                 sala={sala}
                 cartas={cartas}
                 tabla={tablaValida}
@@ -179,7 +180,7 @@ export default function SalaJugador() {
           />
         )}
       </div>
-      {enJuego && tablaValida && <BotonLoteria salaId={sala.id} />}
+      {enJuego && tablaValida && <BotonLoteria salaId={sala.id} recargar={recargar} />}
     </main>
   )
 }
@@ -199,13 +200,21 @@ function ListaJugadores({ nombres }: { nombres: string[] }) {
   )
 }
 
-function Aviso({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+function Aviso({ titulo, reintentar, children }: { titulo: string; reintentar?: boolean; children: React.ReactNode }) {
   return (
     <main className="min-h-dvh">
       <PapelPicado />
       <div className="mx-auto flex max-w-md flex-col items-center gap-4 px-5 py-10 text-center text-lg">
         <h1 className="font-cartel text-4xl text-rojo moderna:texto-degradado moderna:pb-1">{titulo}</h1>
         {children}
+        {reintentar && (
+          <button
+            onClick={() => window.location.reload()}
+            className="min-h-14 rounded-xl bg-verde px-6 py-3 text-xl font-bold text-white moderna:boton-vivo"
+          >
+            🔄 Reintentar
+          </button>
+        )}
         <Link to="/" className="min-h-12 rounded-xl bg-rojo px-6 py-3 font-bold text-white moderna:boton-vivo">
           Volver al inicio
         </Link>

@@ -163,10 +163,20 @@ export function detener(): void {
   if (hayVoz) window.speechSynthesis.cancel()
 }
 
+let turnoActual = 0
+
 /** Canta una carta: su audio grabado si tiene; si no (o si falla), la voz sintética. */
 export function cantar(c: CartaParaCantar, voz: SpeechSynthesisVoice | null): void {
   detener()
-  const porVoz = () => hablar(textoDeCarta(c), voz)
+  const turno = ++turnoActual
+  // Un audio que falla avisa dos veces (onerror y play()): la voz debe leer la carta una sola vez,
+  // y nunca si mientras tanto ya salió otra carta.
+  let yaHablo = false
+  const porVoz = () => {
+    if (yaHablo || turno !== turnoActual) return
+    yaHablo = true
+    hablar(textoDeCarta(c), voz)
+  }
   const url = c.audio_path ? (precargados.get(c.audio_path) ?? urlPublica(c.audio_path)) : null
   if (!url) return porVoz()
 

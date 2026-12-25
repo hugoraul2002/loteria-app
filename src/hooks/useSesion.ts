@@ -15,11 +15,14 @@ async function asegurarSesion(): Promise<Session> {
   const { data, error } = await supabase.auth.getSession()
   if (error) throw error
   if (data.session) return data.session
-  entrandoAnonimo ??= supabase.auth.signInAnonymously().then(({ data: d, error: e }) => {
-    entrandoAnonimo = null
-    if (e || !d.session) throw e ?? new Error('No se pudo iniciar sesión')
-    return d.session
-  })
+  entrandoAnonimo ??= supabase.auth.signInAnonymously()
+    .then(({ data: d, error: e }) => {
+      if (e || !d.session) throw e ?? new Error('No se pudo iniciar sesión')
+      return d.session
+    })
+    .finally(() => {
+      entrandoAnonimo = null
+    })
   return entrandoAnonimo
 }
 

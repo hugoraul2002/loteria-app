@@ -24,6 +24,7 @@ export function useBaraja(barajaId: number | null): BarajaCargada {
   useEffect(() => {
     if (barajaId === null) return
     let activo = true
+    let reintento: ReturnType<typeof setTimeout> | undefined
     setLista(false)
     setAvance(0)
     async function cargar() {
@@ -35,16 +36,23 @@ export function useBaraja(barajaId: number | null): BarajaCargada {
       if (!activo) return
       if (err) {
         setError(mensajeError(err))
+        reintento = setTimeout(() => void cargar(), 3000)
         return
       }
+      setError(null)
       setPersonajes(data)
       const urls = data.map((p) => urlPublica(p.imagen_path)).filter((u): u is string => !!u)
-      await precargarImagenes(urls, (a) => activo && setAvance(a))
+      // Con mala señal no dejamos a nadie atorado: a los 20 s entra y las fotos terminan de llegar solas.
+      await Promise.race([
+        precargarImagenes(urls, (a) => activo && setAvance(a)),
+        new Promise((r) => setTimeout(r, 20_000)),
+      ])
       if (activo) setLista(true)
     }
     void cargar()
     return () => {
       activo = false
+      clearTimeout(reintento)
     }
   }, [barajaId])
 

@@ -14,7 +14,7 @@ const MENSAJE: Record<ResultadoReclamo['motivo'], string> = {
  * Botón gigante "¡LOTERÍA!" fijo abajo. Muestra una animación y pregunta al servidor,
  * que valida contra las cartas que realmente salieron (no contra los frijolitos).
  */
-export default function BotonLoteria({ salaId }: { salaId: number }) {
+export default function BotonLoteria({ salaId, recargar }: { salaId: number; recargar: () => Promise<void> }) {
   const [gritando, setGritando] = useState(false)
   const [resultado, setResultado] = useState<{ texto: string; bueno: boolean } | null>(null)
 
@@ -38,6 +38,8 @@ export default function BotonLoteria({ salaId }: { salaId: number }) {
     if (error) return setResultado({ texto: mensajeError(error), bueno: false })
     const r = data as unknown as ResultadoReclamo
     setResultado({ texto: MENSAJE[r.motivo] ?? 'Algo raro pasó.', bueno: r.valido })
+    // Si la ronda ya terminó, mostrarlo aunque el aviso de tiempo real se haya perdido
+    if (r.motivo !== 'faltan_cartas') void recargar()
   }
 
   return (

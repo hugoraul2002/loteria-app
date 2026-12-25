@@ -33,6 +33,8 @@ export default function JuegoJugador({ sala, cartas, tabla, marcasServidor, porI
 
   // Auto-marcar: pone frijolito en cada carta cantada que esté en mi tabla
   const procesadas = useRef(new Set<number>())
+  const [intento, setIntento] = useState(0)
+  const reintento = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => {
     if (!autoMarcar) {
       procesadas.current.clear()
@@ -42,9 +44,16 @@ export default function JuegoJugador({ sala, cartas, tabla, marcasServidor, porI
     for (const c of cartas) {
       if (procesadas.current.has(c.personaje_id) || !enTabla.has(c.personaje_id)) continue
       procesadas.current.add(c.personaje_id)
-      void poner(c.personaje_id, true)
+      void poner(c.personaje_id, true).then((ok) => {
+        if (ok) return
+        // Falló (p. ej. sin señal): se vuelve a intentar en unos segundos
+        procesadas.current.delete(c.personaje_id)
+        clearTimeout(reintento.current)
+        reintento.current = setTimeout(() => setIntento((n) => n + 1), 3000)
+      })
     }
-  }, [autoMarcar, cartas, tabla, poner])
+  }, [autoMarcar, cartas, tabla, poner, intento])
+  useEffect(() => () => clearTimeout(reintento.current), [])
 
   function cambiarAuto(v: boolean) {
     setAutoMarcar(v)

@@ -18,10 +18,11 @@ type Props = {
   cantor: Cantor
   /** Muestra la carta en cuanto el servidor responde, aunque el evento de tiempo real tarde o se pierda. */
   onCartaSacada: (carta: CartaCantada) => void
+  recargar: () => Promise<void>
 }
 
 /** Pantalla del cantor en la TV mientras se juega (estado jugando o pausa). */
-export default function JuegoAnfitrion({ sala, cartas, jugadores, enLinea, personajes, porId, cantor, onCartaSacada }: Props) {
+export default function JuegoAnfitrion({ sala, cartas, jugadores, enLinea, personajes, porId, cantor, onCartaSacada, recargar }: Props) {
   const [sacando, setSacando] = useState(false)
   const [cambiando, setCambiando] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -62,10 +63,13 @@ export default function JuegoAnfitrion({ sala, cartas, jugadores, enLinea, perso
     }
     // La carta llega a todos por tiempo real; esta pantalla además la agrega de inmediato.
     // (Si ya no quedan cartas, PostgREST puede devolver null o una fila con todo en null.)
-    if (data?.id == null) return null
+    if (data?.id == null) {
+      void recargar() // la ronda pasó a "terminada"
+      return null
+    }
     onCartaSacada(data)
     return true
-  }, [sala.id, onCartaSacada])
+  }, [sala.id, onCartaSacada, recargar])
 
   const auto = useModoAutomatico({ salaId: sala.id, estado: sala.estado, totalCartas: cartas.length, sacar })
 
@@ -76,6 +80,7 @@ export default function JuegoAnfitrion({ sala, cartas, jugadores, enLinea, perso
       p_sala_id: sala.id,
       p_estado: pausa ? 'pausa' : 'jugando',
     })
+    await recargar()
     setCambiando(false)
     if (err) setError(mensajeError(err))
   }
@@ -85,6 +90,7 @@ export default function JuegoAnfitrion({ sala, cartas, jugadores, enLinea, perso
     const alTecla = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return
       desbloquearSiHaceFalta()
+      if (e.repeat) return // dejar la tecla apretada no debe sacar varias cartas
       if ((e.key === ' ' || e.key === 'ArrowRight') && jugando) {
         e.preventDefault()
         void sacar()

@@ -56,7 +56,7 @@ export function mensajeError(err: unknown): string {
     return 'El archivo es demasiado grande. Prueba con otro más pequeño.'
   if (/timeout|timed out|aborted/i.test(texto))
     return 'El servidor tardó mucho en responder. Intenta de nuevo.'
-  if (/5dd|internal server error|service unavailable|bad gateway/i.test(texto))
+  if (/\b5\d\d\b|internal server error|service unavailable|bad gateway/i.test(texto))
     return 'El servidor está ocupado. Espera un momento e intenta de nuevo.'
 
   return texto ? `Algo salió mal. Intenta de nuevo. (${texto})` : 'Algo salió mal. Intenta de nuevo.'

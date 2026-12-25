@@ -28,6 +28,9 @@ function insertarOrdenada(cartas: CartaCantada[], nueva: CartaCantada): CartaCan
   return [...cartas, nueva].sort((a, b) => a.orden - b.orden)
 }
 
+type EventosDuranteCarga = { sala: Sala | null; cartas: CartaCantada[]; jugadores: Map<number, Jugador> }
+const sinEventos = (): EventosDuranteCarga => ({ sala: null, cartas: [], jugadores: new Map() })
+
 /**
  * Estado de una sala en tiempo real. La base es la única fuente de verdad:
  * los eventos solo adelantan cambios; ante cualquier duda se recarga todo
@@ -51,16 +54,33 @@ export function useSalaEnVivo(
   const rondaRef = useRef<number | null>(null)
   const estadoRef = useRef<string | null>(null)
   const cargaRef = useRef(0) // solo gana la carga más reciente
+  // Eventos que llegan MIENTRAS se lee la base: la lectura puede ser anterior a ellos, así que se
+  // vuelven a aplicar encima (si no, una carta o un frijolito desaparecería hasta la próxima lectura).
+  const duranteCarga = useRef<EventosDuranteCarga>(sinEventos())
 
-  const recargar = useCallback(async () => {
+  const cargadaRef = useRef(false)
+  const reintentoCarga = useRef<ReturnType<typeof setTimeout>>(undefined)
+
+  const recargar = useCallback(async (): Promise<void> => {
     if (salaId === null) return
     const miCarga = ++cargaRef.current
+    duranteCarga.current = sinEventos()
+
+    // Si la sala ya está en pantalla, una lectura fallida (señal débil) NO debe taparla con un error:
+    // se conserva lo que hay y se vuelve a intentar.
+    const fallo = (mensaje: string) => {
+      if (!cargadaRef.current) {
+        setError(mensaje)
+        setCargando(false)
+      }
+      clearTimeout(reintentoCarga.current)
+      reintentoCarga.current = setTimeout(() => void recargar(), 5000)
+    }
 
     const { data: s, error: e1 } = await supabase.from('salas').select('*').eq('id', salaId).maybeSingle()
     if (miCarga !== cargaRef.current) return
     if (e1 || !s) {
-      setError(e1 ? mensajeError(e1) : 'No encontramos esta sala, o ya no eres parte de ella.')
-      setCargando(false)
+      fallo(e1 ? mensajeError(e1) : 'No encontramos esta sala, o ya no eres parte de ella.')
       return
     }
 
@@ -75,26 +95,40 @@ export function useSalaEnVivo(
     ])
     if (miCarga !== cargaRef.current) return
     if (j.error || c.error) {
-      setError(mensajeError(j.error ?? c.error))
-      setCargando(false)
+      fallo(mensajeError(j.error ?? c.error))
       return
     }
 
-    rondaRef.current = s.ronda
-    estadoRef.current = s.estado
-    setSala(s)
-    setJugadores(j.data)
-    setCartas(c.data)
+    const ev = duranteCarga.current
+    const salaFinal = ev.sala ?? s
+    if (salaFinal.ronda !== s.ronda) return void recargar() // cambió la ronda a media lectura
+
+    rondaRef.current = salaFinal.ronda
+    estadoRef.current = salaFinal.estado
+    setSala(salaFinal)
+    setJugadores([
+      ...j.data.map((x) => ev.jugadores.get(x.id) ?? x),
+      ...[...ev.jugadores.values()].filter((x) => !j.data.some((y) => y.id === x.id)),
+    ])
+    setCartas(ev.cartas.filter((x) => x.ronda === salaFinal.ronda).reduce(insertarOrdenada, c.data))
+    cargadaRef.current = true
     setError(null)
     setCargando(false)
   }, [salaId])
 
   // La barra de carga solo aparece al abrir otra sala, no al recrear el canal
   useEffect(() => {
-    if (salaId !== null) setCargando(true)
+    if (salaId === null) return
+    cargadaRef.current = false
+    setCargando(true)
+    return () => {
+      cargaRef.current++ // descarta lecturas en curso
+      clearTimeout(reintentoCarga.current)
+    }
   }, [salaId])
 
   const agregarCarta = useCallback((carta: CartaCantada) => {
+    duranteCarga.current.cartas.push(carta)
     if (carta.ronda !== rondaRef.current) return
     setCartas((cs) => insertarOrdenada(cs, carta))
   }, [])
@@ -102,6 +136,8 @@ export function useSalaEnVivo(
   // Suscripción a cambios de la base
   useEffect(() => {
     if (salaId === null) return
+    let vivo = true // los avisos de un canal ya reemplazado se ignoran
+    let espera: ReturnType<typeof setTimeout> | undefined
     const alCambiarJugador = (cambio: RealtimePostgresChangesPayload<Jugador>) => {
       if (cambio.eventType === 'DELETE') {
         const id = (cambio.old as Partial<Jugador>).id
@@ -110,6 +146,7 @@ export function useSalaEnVivo(
       }
       const j = cambio.new
       if (j.sala_id !== salaId) return // (el filtro por user_id también trae mis filas de otras salas)
+      duranteCarga.current.jugadores.set(j.id, j)
       setJugadores((js) =>
         js.some((x) => x.id === j.id) ? js.map((x) => (x.id === j.id ? j : x)) : [...js, j],
       )
@@ -121,9 +158,11 @@ export function useSalaEnVivo(
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'salas', filter: `id=eq.${salaId}` },
         ({ new: nueva }) => {
+          if (rondaRef.current !== null && nueva.ronda < rondaRef.current) return // aviso atrasado
           const cambioRonda = rondaRef.current !== null && nueva.ronda !== rondaRef.current
           const cambioEstado = estadoRef.current !== null && nueva.estado !== estadoRef.current
           estadoRef.current = nueva.estado
+          duranteCarga.current.sala = nueva
           setSala(nueva)
           if (cambioRonda) {
             // Ronda nueva: las cartas y tablas cambian; mejor leer todo de nuevo.
@@ -141,6 +180,7 @@ export function useSalaEnVivo(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'cartas_cantadas', filter: `sala_id=eq.${salaId}` },
         ({ new: carta }) => {
+          duranteCarga.current.cartas.push(carta)
           if (carta.ronda !== rondaRef.current) return // evento de otra ronda: se ignora
           setCartas((cs) => insertarOrdenada(cs, carta))
         },
@@ -173,6 +213,7 @@ export function useSalaEnVivo(
     }
 
     let canal: RealtimeChannel | null = base.subscribe((estado) => {
+        if (!vivo) return
         suscritoRef.current = estado === 'SUBSCRIBED'
         if (estado === 'SUBSCRIBED') {
           setSuscrito(true)
@@ -180,13 +221,15 @@ export function useSalaEnVivo(
         } else {
           setSuscrito(false)
           // Si el canal se cayó o expiró, lo recreamos en unos segundos
-          if (estado === 'CHANNEL_ERROR' || estado === 'TIMED_OUT') {
-            setTimeout(() => setReintento((n) => n + 1), 3000)
-          }
+          // (con un poco de azar, para que 30 teléfonos no vuelvan todos en el mismo instante)
+          clearTimeout(espera)
+          espera = setTimeout(() => setReintento((n) => n + 1), 3000 + Math.random() * 2000)
         }
       })
 
     return () => {
+      vivo = false
+      clearTimeout(espera)
       suscritoRef.current = false
       if (canal) void supabase.removeChannel(canal)
       canal = null

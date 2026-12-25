@@ -22,9 +22,9 @@ export function useMarcas(salaId: number | null, marcasServidor: number[] | null
   }, [firma])
 
   const poner = useCallback(
-    async (personajeId: number, marcado: boolean) => {
-      if (salaId === null) return
-      if (actuales.current.has(personajeId) === marcado) return
+    async (personajeId: number, marcado: boolean): Promise<boolean> => {
+      if (salaId === null) return false
+      if (actuales.current.has(personajeId) === marcado) return true
       setError(null)
       const aplicar = (s: Set<number>, v: boolean) => {
         const n = new Set(s)
@@ -34,7 +34,7 @@ export function useMarcas(salaId: number | null, marcasServidor: number[] | null
       }
       setMarcas((s) => aplicar(s, marcado))
       pendientes.current++
-      const { data, error: err } = await supabase.rpc('marcar', {
+      const { error: err } = await supabase.rpc('marcar', {
         p_sala_id: salaId,
         p_personaje_id: personajeId,
         p_marcado: marcado,
@@ -43,9 +43,10 @@ export function useMarcas(salaId: number | null, marcasServidor: number[] | null
       if (err) {
         setMarcas((s) => aplicar(s, !marcado)) // revertir
         setError(mensajeError(err))
-      } else if (pendientes.current === 0 && data) {
-        setMarcas(new Set(data))
       }
+      // Si salió bien no se copia la respuesta: al marcar rápido, las respuestas pueden llegar en
+      // desorden y una vieja borraría el último frijolito. Lo que se ve ya es correcto.
+      return !err
     },
     [salaId],
   )

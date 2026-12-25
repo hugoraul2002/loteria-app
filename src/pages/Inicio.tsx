@@ -109,6 +109,13 @@ export default function Inicio() {
         {sesion.estado === 'error' && (
           <p role="alert" className="rounded-xl bg-rojo/10 px-4 py-3 font-semibold text-rojo">
             No pudimos conectarnos: {sesion.mensaje}
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="mt-3 block min-h-12 w-full rounded-xl bg-rojo px-4 font-bold text-white moderna:boton-vivo"
+            >
+              🔄 Reintentar
+            </button>
           </p>
         )}
 
